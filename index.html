@@ -3,16 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>XENO-VECTOR // R-Invaders Procedural</title>
+<title>XENO-PIXEL // R-Invaders Procedural</title>
 <style>
   :root {
     --bg: #040508;
-    --panel: rgba(10, 13, 20, 0.88);
-    --border: rgba(255, 255, 255, 0.14);
-    --text: #eef2f7;
-    --muted: #8492a6;
+    --panel: rgba(10, 13, 22, 0.92);
+    --border: rgba(255, 255, 255, 0.16);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
     --accent: #00f0ff;
     --accent2: #ff2a6d;
+    --gold: #ffd166;
   }
   * {
     box-sizing: border-box;
@@ -20,14 +21,14 @@
     padding: 0;
     user-select: none;
     -webkit-user-select: none;
-    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
   }
   html, body {
     width: 100%;
     height: 100%;
     background: var(--bg);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     overflow: hidden;
   }
   #app {
@@ -37,64 +38,83 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    background: radial-gradient(circle at center, #0a0d16 0%, #030407 100%);
+    background: radial-gradient(circle at center, #0b1020 0%, #030407 100%);
   }
-  canvas {
+  canvas#game {
     display: block;
     background: #040508;
-    box-shadow: 0 0 60px rgba(0,0,0,0.9);
+    touch-action: none;
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.95);
   }
-  /* HUD & Overlays */
+
+  /* HUD Superior Limpio Sin Amontonamiento */
   .hud-top {
     position: absolute;
-    top: 0;
+    top: 8px;
     left: 50%;
     transform: translateX(-50%);
-    width: 100%;
-    max-width: 720px;
-    padding: 12px 18px;
-    display: flex;
-    justify-content: space-between;
+    width: min(96vw, 680px);
+    padding: 8px 12px;
+    background: rgba(6, 9, 16, 0.78);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr 1.15fr;
+    gap: 8px;
     align-items: center;
-    pointer-events: none;
     z-index: 10;
+    pointer-events: none;
     font-variant-numeric: tabular-nums;
   }
-  .hud-group {
+  .hud-col {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
+    min-width: 0;
+  }
+  .hud-center {
+    align-items: center;
+    text-align: center;
+  }
+  .hud-right {
+    align-items: flex-end;
+    text-align: right;
   }
   .hud-label {
-    font-size: 10px;
-    letter-spacing: 0.14em;
+    font-size: 9px;
+    letter-spacing: 0.08em;
     color: var(--muted);
-    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .hud-val {
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    white-space: nowrap;
   }
   .bar-wrap {
-    width: 110px;
+    width: 100%;
+    max-width: 120px;
     height: 6px;
-    background: rgba(255,255,255,0.1);
-    border-radius: 3px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 2px;
     overflow: hidden;
   }
   .bar-fill {
     height: 100%;
     width: 100%;
-    transition: width 0.12s ease-out;
+    transition: width 0.1s linear;
   }
-  /* Ergonomic Side Controls for Mate X7 Unfolded */
+
+  /* Controles Táctiles Ergonómicos para Mate X7 Desplegado */
   .touch-controls {
     position: absolute;
-    bottom: 22px;
-    left: 0;
-    width: 100%;
-    padding: 0 22px;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(96vw, 760px);
+    padding: 0 12px;
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
@@ -103,16 +123,15 @@
   }
   .ctrl-cluster {
     display: flex;
-    gap: 14px;
+    gap: 12px;
     pointer-events: auto;
   }
   .t-btn {
-    width: 68px;
-    height: 68px;
-    border-radius: 50%;
-    background: rgba(14, 18, 28, 0.72);
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+    background: rgba(12, 16, 26, 0.84);
     border: 1.5px solid rgba(255,255,255,0.22);
-    backdrop-filter: blur(8px);
     color: var(--text);
     display: flex;
     flex-direction: column;
@@ -120,165 +139,188 @@
     align-items: center;
     font-size: 10px;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     cursor: pointer;
-    transition: transform 0.08s, border-color 0.15s, background 0.15s;
+    touch-action: manipulation;
   }
-  .t-btn:active, .t-btn.active {
-    transform: scale(0.92);
+  .t-btn.active, .t-btn:active {
     border-color: var(--accent);
-    background: rgba(0, 240, 255, 0.18);
+    background: rgba(0, 240, 255, 0.22);
+    transform: scale(0.95);
   }
-  .t-btn span.sub {
+  .t-btn .sub {
     font-size: 8px;
     color: var(--muted);
     margin-top: 2px;
   }
-  .t-btn.large {
-    width: 78px;
-    height: 78px;
+  .t-btn.wide {
+    width: 76px;
+    height: 64px;
   }
 
-  /* Screens (Menu, Codex, GameOver) */
+  /* Overlays y Códice con Scroll Real */
   .overlay {
-    position: absolute;
+    position: fixed;
     inset: 0;
-    background: rgba(4, 5, 8, 0.86);
-    backdrop-filter: blur(12px);
+    background: rgba(4, 5, 9, 0.92);
+    backdrop-filter: blur(8px);
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    padding: 24px;
+    padding: 20px;
     z-index: 30;
     text-align: center;
   }
   .hidden { display: none !important; }
+
   .title-tag {
-    font-size: 11px;
-    letter-spacing: 0.28em;
+    font-size: 10px;
+    letter-spacing: 0.22em;
     color: var(--accent);
     text-transform: uppercase;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
   h1 {
-    font-size: clamp(32px, 6vw, 52px);
+    font-size: clamp(28px, 5vw, 44px);
     font-weight: 800;
     letter-spacing: 0.08em;
-    margin-bottom: 12px;
-    background: linear-gradient(135deg, #ffffff 20%, #8ea4c8 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    margin-bottom: 10px;
   }
   .subtitle {
-    max-width: 460px;
-    font-size: 13px;
+    max-width: 480px;
+    font-size: 12px;
     line-height: 1.55;
     color: var(--muted);
-    margin-bottom: 28px;
+    margin-bottom: 22px;
   }
   .btn-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 10px;
     justify-content: center;
   }
   .btn {
-    padding: 14px 28px;
+    padding: 11px 20px;
     border-radius: 6px;
     border: 1px solid var(--border);
-    background: rgba(255,255,255,0.06);
+    background: rgba(255,255,255,0.07);
     color: var(--text);
-    font-size: 13px;
+    font-family: inherit;
+    font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     cursor: pointer;
-    transition: all 0.15s;
+    pointer-events: auto;
+    touch-action: manipulation;
   }
   .btn.primary {
     background: var(--accent);
     color: #030508;
     border-color: var(--accent);
-    box-shadow: 0 0 24px rgba(0, 240, 255, 0.35);
   }
   .btn:active { transform: scale(0.96); }
 
-  /* Codex Modal */
+  /* Códice Scrolleable */
   #codex-screen {
     justify-content: flex-start;
-    padding-top: 32px;
+    padding-top: 18px;
   }
   .codex-header {
     width: 100%;
-    max-width: 720px;
+    max-width: 740px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 18px;
-    border-bottom: 1px solid var(--border);
     padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .codex-scroll {
+    width: 100%;
+    max-width: 740px;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    padding: 14px 2px 36px 2px;
   }
   .codex-grid {
-    width: 100%;
-    max-width: 720px;
-    flex: 1;
-    overflow-y: auto;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
     gap: 12px;
-    padding-bottom: 24px;
-    touch-action: pan-y;
   }
   .codex-card {
-    background: rgba(15, 19, 28, 0.9);
+    background: rgba(15, 20, 32, 0.95);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .codex-card.locked { opacity: 0.5; }
+  .codex-preview {
+    width: 100%;
+    height: 84px;
+    background: #05070d;
+    border-radius: 4px;
+    border: 1px solid rgba(255,255,255,0.08);
+    image-rendering: pixelated;
+  }
+  .tag-pill {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+  .tag-org { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+  .tag-mec { background: rgba(0, 240, 255, 0.18); color: #38bdf8; }
+  .tag-boss { background: rgba(255, 209, 102, 0.22); color: #ffd166; }
+
+  /* Upgrade Modal */
+  .upgrade-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    width: 100%;
+    max-width: 640px;
+    margin-top: 8px;
+  }
+  .up-card {
+    background: rgba(16, 22, 36, 0.96);
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 14px;
     text-align: left;
+    cursor: pointer;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
   }
-  .codex-card.locked {
-    opacity: 0.45;
+  .up-card:hover, .up-card:active {
+    border-color: var(--accent);
   }
-  .codex-preview {
-    width: 100%;
-    height: 90px;
-    background: #05070c;
-    border-radius: 4px;
-    border: 1px solid rgba(255,255,255,0.06);
-  }
-  .tag-pill {
-    display: inline-block;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    padding: 2px 6px;
-    border-radius: 3px;
-    text-transform: uppercase;
-  }
-  .tag-org { background: rgba(255, 42, 109, 0.2); color: #ff5e92; }
-  .tag-mec { background: rgba(0, 240, 255, 0.18); color: #38f6ff; }
-  .tag-boss { background: rgba(255, 190, 11, 0.22); color: #ffd166; }
 
   .toast {
     position: absolute;
-    top: 64px;
+    top: 66px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(12, 16, 26, 0.92);
+    background: rgba(10, 14, 24, 0.94);
     border: 1px solid var(--accent);
-    padding: 7px 16px;
-    border-radius: 20px;
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    z-index: 20;
+    padding: 6px 14px;
+    border-radius: 16px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    z-index: 25;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 0.25s;
+    transition: opacity 0.2s;
+    white-space: nowrap;
   }
   .toast.show { opacity: 1; }
 </style>
@@ -287,85 +329,88 @@
 <div id="app">
   <canvas id="game"></canvas>
 
-  <!-- HUD -->
+  <!-- HUD Superior -->
   <div class="hud-top hidden" id="hud">
-    <div class="hud-group">
-      <span class="hud-label">Integridad // Escudo</span>
+    <div class="hud-col">
+      <span class="hud-label">ESCUDO</span>
       <div class="bar-wrap"><div class="bar-fill" id="hp-bar" style="background:#00f0ff;"></div></div>
-      <span class="hud-label" style="margin-top:4px;">Cañón Wave</span>
+      <span class="hud-label" style="margin-top:2px;">WAVE</span>
       <div class="bar-wrap"><div class="bar-fill" id="charge-bar" style="background:#ffd166; width:0%;"></div></div>
     </div>
 
-    <div class="hud-group" style="align-items:center;">
-      <span class="hud-label" id="biome-name">SECTOR 01</span>
+    <div class="hud-col hud-center">
+      <span class="hud-label" id="biome-name">S01 // NEBULOSA</span>
       <span class="hud-val" id="score-val">000000</span>
-      <span class="hud-label" id="threat-val">AMENAZA 1.0x</span>
+      <span class="hud-label" id="wave-threat">OLA 1 · AMEN 1.0x</span>
     </div>
 
-    <div class="hud-group" style="align-items:flex-end;">
-      <span class="hud-label">Force Pod</span>
-      <span class="hud-val" id="pod-status" style="font-size:12px; color:#00f0ff;">ACOPLADO</span>
-      <button class="btn" id="btn-pause" style="padding:4px 10px; font-size:10px; margin-top:4px; pointer-events:auto;">PAUSA</button>
+    <div class="hud-col hud-right">
+      <span class="hud-label" id="weapon-name">ARMA: LÁSER</span>
+      <span class="hud-label" id="pod-status" style="color:#00f0ff;">POD: ACOPLADO</span>
+      <div style="display:flex; gap:6px; margin-top:2px; pointer-events:auto;">
+        <button class="btn" id="btn-weapon" style="padding:3px 7px; font-size:9px;">CAMBIAR</button>
+        <button class="btn" id="btn-pause" style="padding:3px 7px; font-size:9px;">PAUSA</button>
+      </div>
     </div>
   </div>
 
-  <!-- Toast Banner -->
-  <div class="toast" id="toast">NUEVO REGISTRO EN CÓDICE</div>
+  <div class="toast" id="toast">REGISTRO NUEVO</div>
 
-  <!-- Touch Controls Optimized for Mate X7 -->
+  <!-- Controles Táctiles -->
   <div class="touch-controls hidden" id="touch-ui">
     <div class="ctrl-cluster">
-      <div class="t-btn" id="btn-pod">
-        POD
-        <span class="sub">LANZAR</span>
-      </div>
-      <div class="t-btn" id="btn-pulse">
-        PULSO
-        <span class="sub">DEFENSA</span>
-      </div>
+      <div class="t-btn" id="btn-pod">POD<span class="sub">LANZAR</span></div>
+      <div class="t-btn" id="btn-pulse">PULSO<span class="sub">CHOQUE</span></div>
     </div>
     <div class="ctrl-cluster">
-      <div class="t-btn large" id="btn-beam">
-        WAVE
-        <span class="sub">MANTENER</span>
-      </div>
+      <div class="t-btn wide" id="btn-beam">WAVE<span class="sub">CARGAR</span></div>
     </div>
   </div>
 
-  <!-- Start Screen -->
+  <!-- Menú Principal -->
   <div class="overlay" id="menu-screen">
-    <div class="title-tag">Arcade Procedural // R-Type × Invaders</div>
-    <h1>XENO-VECTOR</h1>
+    <div class="title-tag">Pixel Art Procedural // R-Type × Invaders</div>
+    <h1>XENO-PIXEL</h1>
     <p class="subtitle">
-      Desliza en cualquier parte de la pantalla para pilotar. Usa tu <strong>Force Pod</strong> para bloquear proyectiles y libera el <strong>Cañón Wave</strong> contra formaciones mecánicas y leviatanes orgánicos.
+      Arrastra en la arena para mover tu nave. Despliega el <strong>Force Pod</strong> para frenar proyectiles, cambia de <strong>Arma</strong> y carga el <strong>Cañón Wave</strong> contra flotas mecánicas y criaturas alienígenas.
     </p>
     <div class="btn-row">
-      <button class="btn primary" id="btn-start">Iniciar Incursión</button>
-      <button class="btn" id="btn-codex">Códice Xenobiológico</button>
+      <button class="btn primary" id="btn-start">Iniciar Partida</button>
+      <button class="btn" id="btn-codex">Códice</button>
       <button class="btn" id="btn-audio">Audio: ON</button>
     </div>
   </div>
 
-  <!-- Codex Screen -->
+  <!-- Mejoras entre Oleadas -->
+  <div class="overlay hidden" id="upgrade-screen">
+    <div class="title-tag" style="color:var(--gold);">Sector Estabilizado</div>
+    <h2 style="font-size:22px; margin-bottom:6px;">ELIGE UNA MEJORA</h2>
+    <p class="subtitle" style="margin-bottom:14px;">Adapta tu armamento y sistemas para la siguiente oleada.</p>
+    <div class="upgrade-grid" id="upgrade-grid"></div>
+  </div>
+
+  <!-- Códice Xenobiológico -->
   <div class="overlay hidden" id="codex-screen">
     <div class="codex-header">
       <div style="text-align:left;">
-        <div class="title-tag" style="margin:0;">Base de Datos Táctica</div>
-        <h2 style="font-size:20px; letter-spacing:0.06em;">CÓDICE XENOBIOLÓGICO</h2>
+        <div class="title-tag" style="margin:0;">Registro de Especies</div>
+        <h2 style="font-size:18px;">CÓDICE XENOBIOLÓGICO</h2>
       </div>
-      <button class="btn" id="btn-close-codex" style="padding:8px 16px;">Cerrar</button>
+      <button class="btn" id="btn-close-codex">Cerrar</button>
     </div>
-    <div class="codex-grid" id="codex-grid"></div>
+    <div class="codex-scroll" id="codex-scroll">
+      <div class="codex-grid" id="codex-grid"></div>
+    </div>
   </div>
 
-  <!-- Game Over Screen -->
+  <!-- Game Over -->
   <div class="overlay hidden" id="gameover-screen">
-    <div class="title-tag" style="color:var(--accent2);">Señal Perdida</div>
-    <h1 id="go-title">NAVE DESTRUIDA</h1>
-    <p class="subtitle" id="go-stats">Puntuación final: 0 // Sector alcanzado: 1</p>
+    <div class="title-tag" style="color:var(--accent2);">Casco Comprometido</div>
+    <h1>FIN DE PARTIDA</h1>
+    <p class="subtitle" id="go-stats"></p>
     <div class="btn-row">
-      <button class="btn primary" id="btn-retry">Nueva Semilla</button>
-      <button class="btn" id="btn-go-codex">Ver Códice</button>
+      <button class="btn primary" id="btn-retry">Reintentar</button>
+      <button class="btn" id="btn-go-codex">Códice</button>
     </div>
   </div>
 </div>
@@ -375,134 +420,206 @@
   'use strict';
 
   // =========================================================================
-  // 1. PROCEDURAL COLOR BIOMES (Universos Frescos)
+  // 1. PIXEL ART SPRITE MATRICES (12x12 & 16x16)
+  // Legend: '.' transparent, 'P' primary, 'S' secondary, 'H' highlight/eye, 'C' core
+  // =========================================================================
+  const SPRITES = {
+    player: [
+      '......PP......',
+      '.....PCCP.....',
+      '.....PCCP.....',
+      '....PPSSPP....',
+      '...PP.CC.PP...',
+      '..PP..CC..PP..',
+      '.PP..PCCP..PP.',
+      'PP...PPPP...PP',
+      'PP..PP..PP..PP',
+      'P..PP....PP..P',
+      '...HH....HH...',
+      '..............'
+    ],
+    drone_invader: [
+      '....PPPP....',
+      '..PPPPPPPP..',
+      '.PPSSPPSSPP.',
+      'PPPPPPPPPPPP',
+      'PP.PP..PP.PP',
+      'PPPPPPPPPPPP',
+      '..PP.PP..PP.',
+      '.PP..PP..PP.',
+      '............'
+    ],
+    spitter_jelly: [
+      '....PPPP....',
+      '..PPSSSSPP..',
+      '.PPPPPPPPPP.',
+      'PP.CCPPCC.PP',
+      'PPPPPPPPPPPP',
+      '.P..P..P..P.',
+      '..S..S..S..S',
+      '.S..S..S..S.',
+      '............'
+    ],
+    mitosis_spore: [
+      '...PPPP.....',
+      '..PSSCCPP...',
+      '.PPCCPPSSPP.',
+      '.PPSSPPCCPP.',
+      '..PPCCSSPP..',
+      '...PPPPPP...',
+      '....S..S....',
+      '............'
+    ],
+    viper_striker: [
+      '.....SS.....',
+      '....PCCP....',
+      '...PPSSPP...',
+      '..PP.CC.PP..',
+      '.PP..PP..PP.',
+      'PP...PP...PP',
+      'P....SS....P',
+      '............'
+    ],
+    aegis_cruiser: [
+      '..PPPPPPPP..',
+      '.PSSSSSSSSP.',
+      'PP.CCCCCC.PP',
+      'PP.PSSSSP.PP',
+      'PPPPPPPPPPPP',
+      'PP..PPPP..PP',
+      '.P..P..P..P.',
+      '............'
+    ],
+    leviathan_boss: [
+      '......PPPPPP......',
+      '....PPSSSSSSPP....',
+      '..PPSSCCCCCCSSPP..',
+      '.PP..CCPPPPCC..PP.',
+      'PP...PPPPPPPP...PP',
+      'PP..PP.CC..PP..PP.',
+      'PP..PP.CC..PP..PP.',
+      '.PP..PPPPPPPP..PP.',
+      '..PP..SS..SS..PP..',
+      '...P..S....S..P...',
+      '..................',
+      '..................'
+    ]
+  };
+
+  function buildSpriteCanvas(matrix, pCol, sCol, hCol = '#ffffff', cCol = '#ffd166') {
+    const rows = matrix.length;
+    const cols = matrix[0].length;
+    const c = document.createElement('canvas');
+    c.width = cols;
+    c.height = rows;
+    const g = c.getContext('2d');
+    for (let r = 0; r < rows; r++) {
+      for (let col = 0; col < cols; col++) {
+        const ch = matrix[r][col];
+        if (ch === '.') continue;
+        g.fillStyle = ch === 'P' ? pCol : ch === 'S' ? sCol : ch === 'H' ? hCol : cCol;
+        g.fillRect(col, r, 1, 1);
+      }
+    }
+    return c;
+  }
+
+  // =========================================================================
+  // 2. BIOMAS CROMÁTICOS PROCEDURALES
   // =========================================================================
   const BIOMES = [
     {
       name: 'NEBULOSA BIOLUMINISCENTE',
-      bgTop: '#03080d', bgBot: '#07151f',
-      nebula1: 'rgba(0, 240, 255, 0.09)', nebula2: 'rgba(16, 185, 129, 0.08)',
-      player: '#00f0ff', pod: '#38bdf8',
-      mechPrimary: '#f43f5e', mechSecondary: '#fb923c',
-      orgPrimary: '#10b981', orgSecondary: '#a3e635',
+      bgTop: '#03080e', bgBot: '#071722',
+      nebula1: 'rgba(0, 240, 255, 0.10)', nebula2: 'rgba(16, 185, 129, 0.09)',
+      playerP: '#f8fafc', playerS: '#00f0ff', pod: '#38bdf8',
+      mechP: '#f43f5e', mechS: '#fb923c',
+      orgP: '#10b981', orgS: '#a3e635',
       bulletEnemy: '#ff3b6b', asteroid: '#1e293b'
     },
     {
       name: 'ABISMO CARMESÍ',
-      bgTop: '#0b0306', bgBot: '#18060d',
-      nebula1: 'rgba(244, 63, 94, 0.11)', nebula2: 'rgba(168, 85, 247, 0.08)',
-      player: '#38bdf8', pod: '#818cf8',
-      mechPrimary: '#f59e0b', mechSecondary: '#fef08a',
-      orgPrimary: '#e879f9', orgSecondary: '#fb7185',
-      bulletEnemy: '#fbbf24', asteroid: '#271722'
+      bgTop: '#0b0307', bgBot: '#190610',
+      nebula1: 'rgba(244, 63, 94, 0.12)', nebula2: 'rgba(192, 132, 252, 0.09)',
+      playerP: '#f8fafc', playerS: '#38bdf8', pod: '#818cf8',
+      mechP: '#f59e0b', mechS: '#fde047',
+      orgP: '#e879f9', orgS: '#fb7185',
+      bulletEnemy: '#fbbf24', asteroid: '#2a1624'
     },
     {
       name: 'CORONA SOLAR',
-      bgTop: '#0a0602', bgBot: '#1a0f04',
-      nebula1: 'rgba(245, 158, 11, 0.11)', nebula2: 'rgba(239, 68, 68, 0.08)',
-      player: '#22d3ee', pod: '#67e8f9',
-      mechPrimary: '#ef4444', mechSecondary: '#f97316',
-      orgPrimary: '#c084fc', orgSecondary: '#f472b6',
-      bulletEnemy: '#ff5555', asteroid: '#291d12'
-    },
-    {
-      name: 'VACÍO DE COBALTO',
-      bgTop: '#03040c', bgBot: '#090d24',
-      nebula1: 'rgba(99, 102, 241, 0.12)', nebula2: 'rgba(236, 72, 153, 0.08)',
-      player: '#34d399', pod: '#6ee7b7',
-      mechPrimary: '#ec4899', mechSecondary: '#f43f5e',
-      orgPrimary: '#facc15', orgSecondary: '#fb923c',
-      bulletEnemy: '#ff49db', asteroid: '#171c36'
+      bgTop: '#0b0602', bgBot: '#1c1004',
+      nebula1: 'rgba(245, 158, 11, 0.12)', nebula2: 'rgba(239, 68, 68, 0.09)',
+      playerP: '#f8fafc', playerS: '#22d3ee', pod: '#67e8f9',
+      mechP: '#ef4444', mechS: '#fb923c',
+      orgP: '#c084fc', orgS: '#f472b6',
+      bulletEnemy: '#ff595e', asteroid: '#2b1e12'
     },
     {
       name: 'ESPORA ÁCIDA',
-      bgTop: '#040904', bgBot: '#0b190b',
-      nebula1: 'rgba(132, 204, 22, 0.10)', nebula2: 'rgba(6, 182, 212, 0.08)',
-      player: '#f8fafc', pod: '#38bdf8',
-      mechPrimary: '#fb7185', mechSecondary: '#fda4af',
-      orgPrimary: '#a3e635', orgSecondary: '#2dd4bf',
-      bulletEnemy: '#ff2a6d', asteroid: '#182618'
+      bgTop: '#040905', bgBot: '#0b1c0c',
+      nebula1: 'rgba(132, 204, 22, 0.11)', nebula2: 'rgba(45, 212, 191, 0.09)',
+      playerP: '#f8fafc', playerS: '#38bdf8', pod: '#2dd4bf',
+      mechP: '#fb7185', mechS: '#fda4af',
+      orgP: '#a3e635', orgS: '#2dd4bf',
+      bulletEnemy: '#ff2a6d', asteroid: '#182819'
     }
   ];
 
   // =========================================================================
-  // 2. XENOBIOLOGICAL & TACTICAL CODEX CATALOG
+  // 3. CÓDICE XENOBIOLÓGICO
   // =========================================================================
   const SPECIES_CATALOG = [
     {
-      id: 'drone_invader',
-      name: 'Centinela Vector-IX',
-      type: 'MECÁNICA',
-      tagClass: 'tag-mec',
-      threat: 'BAJA',
-      hpBase: 18,
-      desc: 'Unidad de formación sincronizada. Desciende en bloques tácticos y ejecuta maniobras de flanqueo coordinadas.',
-      weakness: 'Vulnerable al barrido perforante del Cañón Wave.'
+      id: 'drone_invader', name: 'Centinela Vector', type: 'MECÁNICA', tagClass: 'tag-mec',
+      threat: 'BAJA', hpBase: 16, spriteKey: 'drone_invader',
+      desc: 'Unidad de formación sincronizada que desciende en bloques y rompe filas en picada.',
+      weakness: 'Barrido del Cañón Wave o ráfagas de Dispersión.'
     },
     {
-      id: 'spitter_jelly',
-      name: 'Medusa Cnidaria',
-      type: 'ORGÁNICA',
-      tagClass: 'tag-org',
-      threat: 'MEDIA',
-      hpBase: 32,
-      desc: 'Organismo pelágico espacial con campana pulsátil y tentáculos bioluminiscentes que propulsan esporas ácidas.',
-      weakness: 'Su núcleo interno queda expuesto al contraerse.'
+      id: 'spitter_jelly', name: 'Medusa Cnidaria', type: 'ORGÁNICA', tagClass: 'tag-org',
+      threat: 'MEDIA', hpBase: 28, spriteKey: 'spitter_jelly',
+      desc: 'Organismo espacial pulsátil con tentáculos bioluminiscentes y disparos en ángulo.',
+      weakness: 'Flanquear su ángulo frontal o interceptar con Force Pod.'
     },
     {
-      id: 'aegis_cruiser',
-      name: 'Acorazado Baluarte',
-      type: 'MECÁNICA',
-      tagClass: 'tag-mec',
-      threat: 'ALTA',
-      hpBase: 65,
-      desc: 'Nave pesada con blindaje frontal reactivo. Absorbe fuego ligero mientras despliega ráfagas de plasma dual.',
-      weakness: 'El impacto directo del Force Pod eyectado fractura su casco.'
+      id: 'mitosis_spore', name: 'Quiste Mitótico', type: 'ORGÁNICA', tagClass: 'tag-org',
+      threat: 'MEDIA', hpBase: 24, spriteKey: 'mitosis_spore',
+      desc: 'Entidad celular que al destruirse libera dos crías rápidas en trayectoria agresiva.',
+      weakness: 'Mantener distancia vertical al romper el quiste.'
     },
     {
-      id: 'mitosis_spore',
-      name: 'Quiste Mitótico',
-      type: 'ORGÁNICA',
-      tagClass: 'tag-org',
-      threat: 'MEDIA',
-      hpBase: 28,
-      desc: 'Colonia celular simbiótica. Al sufrir ruptura estructural se fisiona en dos larvas agresivas de alta velocidad.',
-      weakness: 'Eliminar ambas larvas antes de que entren en picada.'
+      id: 'viper_striker', name: 'Interceptor Mantis', type: 'MECÁNICA', tagClass: 'tag-mec',
+      threat: 'ALTA', hpBase: 30, spriteKey: 'viper_striker',
+      desc: 'Caza veloz de asalto directo que fija la posición de tu nave y embiste.',
+      weakness: 'Desplazamiento lateral oportuno y fuego concentrado.'
     },
     {
-      id: 'viper_striker',
-      name: 'Interceptor Mantis',
-      type: 'MECÁNICA',
-      tagClass: 'tag-mec',
-      threat: 'ALTA',
-      hpBase: 36,
-      desc: 'Caza de geometría variable que fija trayectoria hacia la posición del jugador y embiste a velocidad supersónica.',
-      weakness: 'Baja integridad estructural tras iniciar su picada.'
+      id: 'aegis_cruiser', name: 'Acorazado Baluarte', type: 'MECÁNICA', tagClass: 'tag-mec',
+      threat: 'ALTA', hpBase: 55, spriteKey: 'aegis_cruiser',
+      desc: 'Nave pesada con casco reforzado y disparos dirigidos de alta energía.',
+      weakness: 'El Force Pod eyectado o el Cañón de Plasma atraviesan su blindaje.'
     },
     {
-      id: 'leviathan_boss',
-      name: 'Leviatán Quimera',
-      type: 'JEFE // HÍBRIDO',
-      tagClass: 'tag-boss',
-      threat: 'EXTREMA',
-      hpBase: 500,
-      desc: 'Entidad colosal ensamblada proceduralmente. Combina núcleos orgánicos regenerativos con torretas de artillería pesada.',
-      weakness: 'Destruir sus módulos laterales desestabiliza el núcleo central.'
+      id: 'leviathan_boss', name: 'Leviatán Quimera', type: 'JEFE', tagClass: 'tag-boss',
+      threat: 'EXTREMA', hpBase: 380, spriteKey: 'leviathan_boss',
+      desc: 'Coloso híbrido con núcleos orgánicos y módulos armados laterales que cambian el combate.',
+      weakness: 'Eliminar módulos laterales reduce la presión de fuego y expone el núcleo.'
     }
   ];
 
-  let discoveredSpecies = new Set(JSON.parse(localStorage.getItem('xv_codex') || '["drone_invader"]'));
+  let discoveredSpecies = new Set(JSON.parse(localStorage.getItem('xp_codex_v2') || '["drone_invader","spitter_jelly"]'));
   function unlockSpecies(id) {
     if (!discoveredSpecies.has(id)) {
       discoveredSpecies.add(id);
-      localStorage.setItem('xv_codex', JSON.stringify([...discoveredSpecies]));
+      localStorage.setItem('xp_codex_v2', JSON.stringify([...discoveredSpecies]));
       const sp = SPECIES_CATALOG.find(s => s.id === id);
-      if (sp) showToast(`CÓDICE ACTUALIZADO: ${sp.name}`);
+      if (sp) showToast(`CÓDICE: ${sp.name}`);
     }
   }
 
   // =========================================================================
-  // 3. PROCEDURAL WEB AUDIO SYNTHESIZER & GENERATIVE SEQUENCER
+  // 4. AUDIO PROCEDURAL (WEB AUDIO API)
   // =========================================================================
   class SoundEngine {
     constructor() {
@@ -510,197 +627,166 @@
       this.enabled = true;
       this.step = 0;
       this.nextNoteTime = 0;
-      this.tempo = 124;
-      this.scale = [110, 130.81, 146.83, 164.81, 196.00, 220, 261.63]; // A minor pentatonic
+      this.tempo = 122;
+      this.scale = [110, 130.81, 146.83, 164.81, 196.00, 220, 261.63];
     }
-
     init() {
       if (!this.ctx) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        this.ctx = new AudioCtx();
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
       }
-      if (this.ctx.state === 'suspended') this.ctx.resume();
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
     }
-
     toggle() {
       this.enabled = !this.enabled;
       return this.enabled;
     }
-
-    playShoot(charged = false) {
+    playShoot(type = 'LASER') {
       if (!this.enabled || !this.ctx) return;
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
-      osc.type = charged ? 'sawtooth' : 'square';
-      osc.frequency.setValueAtTime(charged ? 980 : 720, now);
-      osc.frequency.exponentialRampToValueAtTime(charged ? 140 : 190, now + (charged ? 0.28 : 0.09));
-      gain.gain.setValueAtTime(charged ? 0.16 : 0.06, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + (charged ? 0.28 : 0.09));
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start(now);
-      osc.stop(now + (charged ? 0.29 : 0.1));
+      if (type === 'WAVE') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(920, now);
+        osc.frequency.exponentialRampToValueAtTime(130, now + 0.25);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.27);
+      } else {
+        osc.type = type === 'PLASMA' ? 'triangle' : 'square';
+        osc.frequency.setValueAtTime(type === 'PLASMA' ? 520 : 760, now);
+        osc.frequency.exponentialRampToValueAtTime(180, now + 0.08);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.09);
+      }
     }
-
     playExplosion(big = false) {
       if (!this.enabled || !this.ctx) return;
       const now = this.ctx.currentTime;
-      const dur = big ? 0.55 : 0.22;
-      const bufferSize = this.ctx.sampleRate * dur;
-      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-
-      const noise = this.ctx.createBufferSource();
-      noise.buffer = buffer;
-
-      const filter = this.ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(big ? 750 : 1100, now);
-      filter.frequency.exponentialRampToValueAtTime(60, now + dur);
-
+      const dur = big ? 0.45 : 0.18;
+      const buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * dur), this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      const flt = this.ctx.createBiquadFilter();
+      flt.type = 'lowpass';
+      flt.frequency.setValueAtTime(big ? 700 : 1050, now);
+      flt.frequency.exponentialRampToValueAtTime(70, now + dur);
       const gain = this.ctx.createGain();
-      gain.gain.setValueAtTime(big ? 0.24 : 0.11, now);
+      gain.gain.setValueAtTime(big ? 0.2 : 0.09, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-
-      noise.connect(filter);
-      filter.connect(gain);
-      gain.connect(this.ctx.destination);
-      noise.start(now);
+      src.connect(flt); flt.connect(gain); gain.connect(this.ctx.destination);
+      src.start(now);
     }
-
-    playPodAction() {
+    playPod() {
       if (!this.enabled || !this.ctx) return;
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(320, now);
-      osc.frequency.exponentialRampToValueAtTime(840, now + 0.14);
-      gain.gain.setValueAtTime(0.11, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.16);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(780, now + 0.12);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.14);
     }
-
-    updateMusic(isBoss, threatLevel) {
+    updateMusic(isBoss, threat) {
       if (!this.enabled || !this.ctx) return;
-      const targetTempo = isBoss ? 142 : Math.min(138, 118 + threatLevel * 8);
-      this.tempo += (targetTempo - this.tempo) * 0.05;
-      const stepDur = (60 / this.tempo) / 4; // 16th notes
-
-      while (this.nextNoteTime < this.ctx.currentTime + 0.1) {
-        this.scheduleStep(this.step, this.nextNoteTime, isBoss);
+      const target = isBoss ? 140 : Math.min(136, 116 + threat * 7);
+      this.tempo += (target - this.tempo) * 0.05;
+      const stepDur = (60 / this.tempo) / 4;
+      while (this.nextNoteTime < this.ctx.currentTime + 0.08) {
+        const pat = [0, 0, 2, 0, 3, 3, 4, 2];
+        const freq = this.scale[pat[this.step % pat.length]] * (isBoss && this.step % 4 === 2 ? 0.5 : 1);
+        const osc = this.ctx.createOscillator();
+        const flt = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, this.nextNoteTime);
+        flt.type = 'lowpass';
+        flt.frequency.setValueAtTime(isBoss ? 650 : 400, this.nextNoteTime);
+        flt.frequency.exponentialRampToValueAtTime(140, this.nextNoteTime + 0.13);
+        gain.gain.setValueAtTime(0.035, this.nextNoteTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.nextNoteTime + 0.14);
+        osc.connect(flt); flt.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(this.nextNoteTime); osc.stop(this.nextNoteTime + 0.15);
         this.nextNoteTime += stepDur;
         this.step = (this.step + 1) % 32;
       }
     }
-
-    scheduleStep(step, time, isBoss) {
-      // Bassline arpeggiator
-      const bassPattern = [0, 0, 2, 0, 3, 3, 4, 2];
-      const noteIdx = bassPattern[step % bassPattern.length];
-      const freq = this.scale[noteIdx] * (isBoss && step % 4 === 2 ? 0.5 : 1);
-
-      const osc = this.ctx.createOscillator();
-      const filter = this.ctx.createBiquadFilter();
-      const gain = this.ctx.createGain();
-
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(freq, time);
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(isBoss ? 680 : 420, time);
-      filter.frequency.exponentialRampToValueAtTime(140, time + 0.14);
-
-      gain.gain.setValueAtTime(0.045, time);
-      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.15);
-
-      osc.connect(filter);
-      filter.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start(time);
-      osc.stop(time + 0.16);
-
-      // Lead synth accent
-      if (step % 4 === 0 && Math.random() < (isBoss ? 0.85 : 0.55)) {
-        const lead = this.ctx.createOscillator();
-        const lGain = this.ctx.createGain();
-        lead.type = 'triangle';
-        const lFreq = this.scale[Math.floor(Math.random() * this.scale.length)] * 2;
-        lead.frequency.setValueAtTime(lFreq, time);
-        lGain.gain.setValueAtTime(0.025, time);
-        lGain.gain.exponentialRampToValueAtTime(0.001, time + 0.22);
-        lead.connect(lGain);
-        lGain.connect(this.ctx.destination);
-        lead.start(time);
-        lead.stop(time + 0.23);
-      }
-    }
   }
-
   const audio = new SoundEngine();
 
   // =========================================================================
-  // 4. CANVAS & RESPONSIVE ASPECT RATIO (Huawei Mate X7 Optimized)
+  // 5. CANVAS ESTABLE (SIN GLITCH DE REDIMENSIÓN)
   // =========================================================================
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
-  let W = 600, H = 800;
+  let W = 540, H = 760;
+  let resizeTimer = null;
 
-  function resizeCanvas() {
+  function applyCanvasSize() {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    // On Mate X7 unfolded (~2416x2210 aspect ~1.09), keep a generous vertical combat arena
-    const targetMaxW = Math.min(vw, vh * 0.82);
-    W = Math.max(340, Math.floor(targetMaxW));
-    H = vh;
+    // Arena vertical cómoda tanto en Mate X7 desplegado como en escritorio
+    const maxArenaW = vw > 700 ? Math.min(vw * 0.62, vh * 0.78) : vw;
+    W = Math.max(320, Math.floor(maxArenaW));
+    H = Math.max(480, Math.floor(vh));
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = W * dpr;
     canvas.height = H * dpr;
     canvas.style.width = `${W}px`;
     canvas.style.height = `${H}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = false;
   }
-  window.addEventListener('resize', resizeCanvas);
-  resizeCanvas();
+
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(applyCanvasSize, 90);
+  });
+  applyCanvasSize();
 
   // =========================================================================
-  // 5. GAME STATE & ADAPTIVE DIFFICULTY DIRECTOR
+  // 6. ESTADO, ARMAS Y DIFICULTAD ADAPTATIVA
   // =========================================================================
-  let state = 'MENU'; // MENU, PLAYING, PAUSED, GAMEOVER
+  const WEAPON_TYPES = ['LASER', 'SPREAD', 'PLASMA'];
+  const WEAPON_LABELS = { LASER: 'LÁSER', SPREAD: 'DISPERSIÓN', PLASMA: 'PLASMA' };
+
+  let state = 'MENU'; // MENU, PLAYING, PAUSED, UPGRADE, GAMEOVER
   let biome = BIOMES[0];
-  let sector = 1;
-  let waveInSector = 1;
+  let waveCount = 1;
   let score = 0;
   let time = 0;
 
-  // Dynamic Difficulty Adjustment (DDA)
+  let unlockedWeapons = ['LASER'];
+  let weaponIdx = 0;
+  let weaponPowerLvl = 1;
+  let podPowerLvl = 1;
+
   const director = {
     threat: 1.0,
-    shotsFired: 0,
-    shotsHit: 0,
     noHitTimer: 0,
     update(dt) {
       this.noHitTimer += dt;
-      const acc = this.shotsFired > 10 ? this.shotsHit / this.shotsFired : 0.5;
-      const skillBonus = (acc - 0.45) * 0.4 + Math.min(0.5, this.noHitTimer * 0.015);
-      const baseSector = 1 + (sector - 1) * 0.28;
-      const target = Math.max(0.85, Math.min(3.2, baseSector + skillBonus));
-      this.threat += (target - this.threat) * dt * 0.5;
+      const target = Math.min(3.5, 1.0 + (waveCount - 1) * 0.16 + Math.min(0.6, this.noHitTimer * 0.012));
+      this.threat += (target - this.threat) * dt * 0.6;
     },
-    onPlayerHit() {
+    onHit() {
       this.noHitTimer = 0;
-      this.threat = Math.max(0.85, this.threat - 0.25);
+      this.threat = Math.max(0.85, this.threat - 0.22);
     }
   };
 
-  // Entities
   const player = {
-    x: W / 2, y: H * 0.82,
-    r: 14,
+    x: W * 0.5, y: H * 0.78,
+    r: 15,
     hp: 100, maxHp: 100,
     fireTimer: 0,
     charge: 0,
@@ -710,10 +796,10 @@
   };
 
   const pod = {
-    x: W / 2, y: H * 0.76,
+    x: W * 0.5, y: H * 0.72,
     r: 10,
     state: 'ATTACHED', // ATTACHED, DEPLOYED, RETURNING
-    vx: 0, vy: 0,
+    vy: 0,
     angle: 0
   };
 
@@ -727,195 +813,207 @@
   let formationDir = 1;
   let shake = 0;
 
+  function currentWeapon() {
+    return unlockedWeapons[weaponIdx] || 'LASER';
+  }
+
+  function cycleWeapon() {
+    if (unlockedWeapons.length <= 1) return;
+    weaponIdx = (weaponIdx + 1) % unlockedWeapons.length;
+    updateHUD();
+    showToast(`ARMA: ${WEAPON_LABELS[currentWeapon()]}`);
+  }
+
   // =========================================================================
-  // 6. PROCEDURAL GENERATION (Background, Asteroids, Waves, Modular Bosses)
+  // 7. GENERACIÓN PROCEDURAL DE OLEADAS, ASTEROIDES Y JEFES
   // =========================================================================
   function initStars() {
     stars = [];
-    for (let i = 0; i < 85; i++) {
+    for (let i = 0; i < 75; i++) {
       stars.push({
         x: Math.random() * W,
         y: Math.random() * H,
-        z: 0.4 + Math.random() * 2.2,
-        size: Math.random() < 0.2 ? 2 : 1.1
+        spd: 35 + Math.random() * 110,
+        sz: Math.random() < 0.25 ? 3 : 2
       });
     }
   }
 
-  function spawnAsteroids() {
-    asteroids = [];
-    const count = 3 + Math.min(3, Math.floor(sector / 2));
-    const spacing = W / (count + 1);
-    for (let i = 0; i < count; i++) {
-      const cx = spacing * (i + 1) + (Math.random() - 0.5) * 30;
-      const cy = H * 0.62 + (Math.random() - 0.5) * 24;
-      const pts = [];
-      const verts = 9;
-      for (let v = 0; v < verts; v++) {
-        const a = (v / verts) * Math.PI * 2;
-        const rad = 22 + Math.random() * 10;
-        pts.push({ x: Math.cos(a) * rad, y: Math.sin(a) * rad });
-      }
-      asteroids.push({ x: cx, y: cy, r: 26, hp: 55, maxHp: 55, pts, rot: Math.random() * 6 });
-    }
-  }
-
-  function spawnWave() {
-    enemies = [];
-    if (waveInSector === 4) {
-      spawnModularBoss();
-      return;
-    }
-
-    const rows = Math.min(4, 2 + Math.floor((sector + waveInSector) / 2));
-    const cols = Math.min(7, 4 + Math.floor(director.threat * 1.2));
-    const marginX = 56;
-    const stepX = (W - marginX * 2) / Math.max(1, cols - 1);
-
-    // Choose row archetypes mixing Mechanical and Organic species
-    const pool = ['drone_invader', 'spitter_jelly', 'mitosis_spore', 'viper_striker'];
-    if (sector >= 2 || waveInSector >= 2) pool.push('aegis_cruiser');
-
-    for (let r = 0; r < rows; r++) {
-      const archetypeId = pool[(r + sector + waveInSector) % pool.length];
-      const spec = SPECIES_CATALOG.find(s => s.id === archetypeId);
-      unlockSpecies(archetypeId);
-
-      for (let c = 0; c < cols; c++) {
-        const ex = marginX + c * stepX;
-        const ey = -40 - r * 52;
-        const hpScale = 1 + (sector - 1) * 0.22;
-        enemies.push({
-          id: archetypeId,
-          isOrganic: spec.type === 'ORGÁNICA',
-          x: ex,
-          y: ey,
-          targetY: 95 + r * 54,
-          r: archetypeId === 'aegis_cruiser' ? 19 : 14,
-          hp: Math.round(spec.hpBase * hpScale),
-          maxHp: Math.round(spec.hpBase * hpScale),
-          phase: Math.random() * Math.PI * 2,
-          fireTimer: 1.2 + Math.random() * 2.8,
-          diving: false,
-          diveVx: 0,
-          diveVy: 0,
-          seed: Math.random()
+  function refreshAsteroids() {
+    // Repone asteroides si quedan pocos o en cada nuevo sector
+    if (asteroids.length < 2 || waveCount % 3 === 1) {
+      asteroids = [];
+      const count = 3;
+      const pad = W / (count + 1);
+      for (let i = 0; i < count; i++) {
+        asteroids.push({
+          x: pad * (i + 1) + (Math.random() - 0.5) * 24,
+          y: H * 0.58 + (Math.random() - 0.5) * 18,
+          r: 22,
+          hp: 45 + waveCount * 5
         });
       }
     }
   }
 
-  function spawnModularBoss() {
-    unlockSpecies('leviathan_boss');
-    const isOrganicCore = Math.random() > 0.45;
-    const moduleCount = Math.min(6, 2 + sector);
-    const modules = [];
+  function spawnWave() {
+    enemies = [];
+    boss = null;
+    formationDir = 1;
+    refreshAsteroids();
 
-    for (let i = 0; i < moduleCount; i++) {
-      const side = i % 2 === 0 ? -1 : 1;
-      const tier = Math.floor(i / 2) + 1;
-      const modOrganic = Math.random() > 0.45;
-      modules.push({
-        ox: side * (46 + tier * 34),
-        oy: (tier - 1) * 24 - 10,
-        r: 18,
-        hp: 110 + sector * 35,
-        maxHp: 110 + sector * 35,
-        organic: modOrganic,
-        weaponType: modOrganic ? 'SPORE_FAN' : 'LASER_BURST',
-        timer: 1 + i * 0.4
-      });
+    // Cada 4ª oleada aparece un Jefe Modular
+    if (waveCount % 4 === 0) {
+      spawnBoss();
+      return;
     }
 
+    const allTypes = ['drone_invader', 'spitter_jelly', 'mitosis_spore', 'viper_striker', 'aegis_cruiser'];
+    const rows = Math.min(4, 2 + Math.floor(waveCount / 2));
+    const cols = Math.min(7, 4 + Math.floor(waveCount / 2));
+    const marginX = 46;
+    const stepX = cols > 1 ? (W - marginX * 2) / (cols - 1) : 0;
+
+    for (let r = 0; r < rows; r++) {
+      // Variedad garantizada desde la primera oleada
+      const tId = allTypes[(r + waveCount + Math.floor(Math.random() * 2)) % allTypes.length];
+      const spec = SPECIES_CATALOG.find(s => s.id === tId);
+      unlockSpecies(tId);
+
+      for (let c = 0; c < cols; c++) {
+        const ex = cols === 1 ? W * 0.5 : marginX + c * stepX;
+        const ey = -36 - r * 44;
+        const hpScale = 1 + (waveCount - 1) * 0.18;
+        enemies.push({
+          id: tId,
+          isOrganic: spec.type === 'ORGÁNICA',
+          spriteKey: spec.spriteKey,
+          x: ex,
+          y: ey,
+          targetY: 88 + r * 46,
+          r: tId === 'aegis_cruiser' ? 18 : 13,
+          hp: Math.round(spec.hpBase * hpScale),
+          maxHp: Math.round(spec.hpBase * hpScale),
+          phase: Math.random() * Math.PI * 2,
+          fireTimer: 1.0 + Math.random() * 2.4,
+          diving: false,
+          vx: 0,
+          vy: 0
+        });
+      }
+    }
+    updateHUD();
+  }
+
+  function spawnBoss() {
+    unlockSpecies('leviathan_boss');
+    const modCount = Math.min(6, 2 + Math.floor(waveCount / 2));
+    const modules = [];
+    for (let i = 0; i < modCount; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const tier = Math.floor(i / 2) + 1;
+      modules.push({
+        ox: side * (36 + tier * 26),
+        oy: (tier - 1) * 20 - 8,
+        r: 14,
+        hp: 80 + waveCount * 22,
+        organic: Math.random() > 0.5,
+        timer: 1.1 + i * 0.35
+      });
+    }
     boss = {
-      x: W / 2,
-      y: -110,
-      targetY: 135,
-      r: 42,
-      hp: 420 + sector * 160,
-      maxHp: 420 + sector * 160,
-      organic: isOrganicCore,
+      x: W * 0.5,
+      y: -90,
+      targetY: 128,
+      r: 34,
+      hp: 340 + waveCount * 95,
+      maxHp: 340 + waveCount * 95,
+      organic: Math.random() > 0.5,
       phase: 0,
-      timer: 1.5,
+      timer: 1.4,
       modules
     };
-    showToast(`ALERTA: LEVIATÁN SECTOR 0${sector}`);
+    showToast('¡JEFE DETECTADO!');
   }
 
   // =========================================================================
-  // 7. INPUT HANDLING (Touch 1:1 Relative + Buttons + Desktop Keyboard)
+  // 8. CONTROL TÁCTIL SIN TELETRANSPORTE
   // =========================================================================
-  let pointerActive = false;
-  let lastPointerX = 0, lastPointerY = 0;
+  let activeDragId = null;
+  let lastX = 0, lastY = 0;
 
   canvas.addEventListener('pointerdown', e => {
     audio.init();
     if (state !== 'PLAYING') return;
-    pointerActive = true;
-    lastPointerX = e.clientX;
-    lastPointerY = e.clientY;
+    if (activeDragId === null) {
+      activeDragId = e.pointerId;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    }
   });
 
   window.addEventListener('pointermove', e => {
-    if (!pointerActive || state !== 'PLAYING') return;
-    const dx = e.clientX - lastPointerX;
-    const dy = e.clientY - lastPointerY;
-    lastPointerX = e.clientX;
-    lastPointerY = e.clientY;
-    player.x = Math.max(22, Math.min(W - 22, player.x + dx));
-    player.y = Math.max(H * 0.25, Math.min(H - 36, player.y + dy));
+    if (state !== 'PLAYING' || e.pointerId !== activeDragId) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    // Clamp delta para evitar saltos por eventos del sistema
+    const cdx = Math.max(-90, Math.min(90, dx));
+    const cdy = Math.max(-90, Math.min(90, dy));
+    player.x = Math.max(22, Math.min(W - 22, player.x + cdx));
+    player.y = Math.max(H * 0.25, Math.min(H - 84, player.y + cdy));
   });
 
-  window.addEventListener('pointerup', () => { pointerActive = false; });
+  function releaseDrag(e) {
+    if (e.pointerId === activeDragId) {
+      activeDragId = null;
+    }
+  }
+  window.addEventListener('pointerup', releaseDrag);
+  window.addEventListener('pointercancel', releaseDrag);
 
   function togglePod() {
     audio.init();
     if (state !== 'PLAYING') return;
-    audio.playPodAction();
+    audio.playPod();
     if (pod.state === 'ATTACHED') {
       pod.state = 'DEPLOYED';
-      pod.vy = -420;
+      pod.vy = -380;
     } else if (pod.state === 'DEPLOYED') {
       pod.state = 'RETURNING';
     } else {
       pod.state = 'DEPLOYED';
-      pod.vy = -260;
+      pod.vy = -240;
     }
-    updatePodHUD();
+    updateHUD();
   }
 
   function triggerPulse() {
     audio.init();
     if (state !== 'PLAYING' || player.pulseCooldown > 0) return;
-    player.pulseCooldown = 8.0;
+    player.pulseCooldown = 7.0;
     audio.playExplosion(true);
-    shake = 10;
-    // Clear nearby enemy bullets & push enemies
-    enemyBullets = enemyBullets.filter(b => Math.hypot(b.x - player.x, b.y - player.y) > 220);
-    for (let i = 0; i < 36; i++) {
-      const a = (i / 36) * Math.PI * 2;
-      particles.push({
-        x: player.x, y: player.y,
-        vx: Math.cos(a) * 340, vy: Math.sin(a) * 340,
-        life: 0.45, maxLife: 0.45, color: biome.player, size: 3
-      });
-    }
+    shake = 9;
+    enemyBullets = enemyBullets.filter(b => Math.hypot(b.x - player.x, b.y - player.y) > 210);
+    spawnParticles(player.x, player.y, biome.playerS, 28);
+    showToast('PULSO DEFENSIVO');
   }
 
-  function releaseWaveBeam() {
-    if (player.charge >= 0.35) {
-      const power = player.charge;
-      audio.playShoot(true);
-      shake = 6 * power;
+  function releaseWave() {
+    if (player.charge >= 0.3) {
+      const p = player.charge;
+      audio.playShoot('WAVE');
+      shake = 5 + p * 4;
       bullets.push({
         x: player.x,
-        y: player.y - 22,
+        y: player.y - 20,
         vx: 0,
-        vy: -880,
-        w: 12 + power * 26,
-        h: 44 + power * 40,
-        dmg: Math.round(35 + power * 115),
-        pierce: power > 0.75 ? 5 : 2,
+        vy: -820,
+        w: 14 + p * 24,
+        h: 36 + p * 28,
+        dmg: Math.round((32 + p * 95) * (1 + (weaponPowerLvl - 1) * 0.2)),
+        pierce: p > 0.7 ? 5 : 2,
         isWave: true
       });
     }
@@ -923,9 +1021,9 @@
     player.charging = false;
   }
 
-  // Touch UI bindings
   document.getElementById('btn-pod').addEventListener('pointerdown', e => { e.stopPropagation(); togglePod(); });
   document.getElementById('btn-pulse').addEventListener('pointerdown', e => { e.stopPropagation(); triggerPulse(); });
+  document.getElementById('btn-weapon').addEventListener('click', e => { e.stopPropagation(); cycleWeapon(); });
 
   const btnBeam = document.getElementById('btn-beam');
   btnBeam.addEventListener('pointerdown', e => {
@@ -939,214 +1037,247 @@
   window.addEventListener('pointerup', () => {
     if (player.charging) {
       btnBeam.classList.remove('active');
-      releaseWaveBeam();
+      releaseWave();
     }
   });
 
-  // Keyboard fallback for desktop testing
+  // Teclado para pruebas en PC
   const keys = {};
   window.addEventListener('keydown', e => {
     keys[e.code] = true;
-    if (e.code === 'KeyF' || e.code === 'ShiftLeft') togglePod();
+    if (e.code === 'KeyF') togglePod();
     if (e.code === 'KeyE') triggerPulse();
+    if (e.code === 'KeyQ') cycleWeapon();
     if (e.code === 'Space' && state === 'PLAYING') player.charging = true;
   });
   window.addEventListener('keyup', e => {
     keys[e.code] = false;
-    if (e.code === 'Space' && player.charging) releaseWaveBeam();
+    if (e.code === 'Space' && player.charging) releaseWave();
   });
 
   // =========================================================================
-  // 8. UPDATE SIMULATION
+  // 9. ACTUALIZACIÓN DE SIMULACIÓN
   // =========================================================================
+  function fireWeapon() {
+    const wType = currentWeapon();
+    const mult = 1 + (weaponPowerLvl - 1) * 0.22;
+    audio.playShoot(wType);
+
+    if (wType === 'SPREAD') {
+      const angles = [-0.22, -0.1, 0, 0.1, 0.22];
+      for (const a of angles) {
+        bullets.push({
+          x: player.x, y: player.y - 16,
+          vx: Math.sin(a) * 680, vy: -Math.cos(a) * 680,
+          w: 4, h: 12, dmg: Math.round(7 * mult), pierce: 1, color: '#38bdf8'
+        });
+      }
+    } else if (wType === 'PLASMA') {
+      bullets.push({
+        x: player.x, y: player.y - 18,
+        vx: 0, vy: -740,
+        w: 9, h: 18, dmg: Math.round(18 * mult), pierce: 2, color: '#34d399'
+      });
+    } else {
+      bullets.push({
+        x: player.x, y: player.y - 16,
+        vx: 0, vy: -760,
+        w: 4, h: 14, dmg: Math.round(12 * mult), pierce: 1, color: '#ffd166'
+      });
+    }
+
+    // Disparo del Force Pod
+    const podDmg = Math.round(7 * (1 + (podPowerLvl - 1) * 0.25));
+    if (pod.state === 'ATTACHED') {
+      bullets.push({ x: pod.x - 10, y: pod.y - 6, vx: -35, vy: -720, w: 3, h: 10, dmg: podDmg, color: biome.pod });
+      bullets.push({ x: pod.x + 10, y: pod.y - 6, vx: 35, vy: -720, w: 3, h: 10, dmg: podDmg, color: biome.pod });
+    } else {
+      bullets.push({ x: pod.x, y: pod.y - 10, vx: 0, vy: -740, w: 4, h: 12, dmg: podDmg, color: biome.pod });
+    }
+  }
+
   function update(dt) {
     if (state !== 'PLAYING') return;
     time += dt;
     director.update(dt);
     audio.updateMusic(Boolean(boss), director.threat);
 
-    if (shake > 0) shake = Math.max(0, shake - dt * 28);
+    if (shake > 0) shake = Math.max(0, shake - dt * 26);
     if (player.invuln > 0) player.invuln -= dt;
     if (player.pulseCooldown > 0) player.pulseCooldown = Math.max(0, player.pulseCooldown - dt);
 
-    // Keyboard movement
-    const spd = 340;
-    if (keys['ArrowLeft'] || keys['KeyA']) player.x -= spd * dt;
-    if (keys['ArrowRight'] || keys['KeyD']) player.x += spd * dt;
-    if (keys['ArrowUp'] || keys['KeyW']) player.y -= spd * dt;
-    if (keys['ArrowDown'] || keys['KeyS']) player.y += spd * dt;
+    const kSpd = 330;
+    if (keys['ArrowLeft'] || keys['KeyA']) player.x -= kSpd * dt;
+    if (keys['ArrowRight'] || keys['KeyD']) player.x += kSpd * dt;
+    if (keys['ArrowUp'] || keys['KeyW']) player.y -= kSpd * dt;
+    if (keys['ArrowDown'] || keys['KeyS']) player.y += kSpd * dt;
     player.x = Math.max(22, Math.min(W - 22, player.x));
-    player.y = Math.max(H * 0.25, Math.min(H - 36, player.y));
+    player.y = Math.max(H * 0.25, Math.min(H - 84, player.y));
 
-    // Wave charge or Auto-fire primary laser
     if (player.charging) {
-      player.charge = Math.min(1, player.charge + dt * 0.95);
+      player.charge = Math.min(1, player.charge + dt * 0.9);
     } else {
       player.fireTimer -= dt;
       if (player.fireTimer <= 0) {
-        player.fireTimer = 0.16;
-        firePrimary();
+        player.fireTimer = currentWeapon() === 'SPREAD' ? 0.21 : 0.15;
+        fireWeapon();
       }
     }
 
-    // Force Pod kinematics
-    pod.angle += dt * 4.5;
+    // Force Pod
+    pod.angle += dt * 4;
     if (pod.state === 'ATTACHED') {
       pod.x += (player.x - pod.x) * Math.min(1, dt * 18);
       pod.y += (player.y - 26 - pod.y) * Math.min(1, dt * 18);
     } else if (pod.state === 'DEPLOYED') {
       pod.y += pod.vy * dt;
-      pod.vy *= Math.pow(0.08, dt); // Decelerate smoothly to hover point
-      pod.x += Math.sin(time * 2.4) * 35 * dt;
-      if (pod.y < 70) pod.y = 70;
+      pod.vy *= Math.pow(0.08, dt);
+      pod.x += Math.sin(time * 2.2) * 32 * dt;
+      if (pod.y < 68) pod.y = 68;
     } else if (pod.state === 'RETURNING') {
       const dx = player.x - pod.x;
       const dy = (player.y - 26) - pod.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist < 18) {
+      const d = Math.hypot(dx, dy);
+      if (d < 16) {
         pod.state = 'ATTACHED';
-        updatePodHUD();
+        updateHUD();
       } else {
-        pod.x += (dx / dist) * 480 * dt;
-        pod.y += (dy / dist) * 480 * dt;
+        pod.x += (dx / d) * 480 * dt;
+        pod.y += (dy / d) * 480 * dt;
       }
     }
 
-    // Stars parallax
     for (const s of stars) {
-      s.y += (45 + sector * 12) * s.z * dt;
+      s.y += s.spd * dt;
       if (s.y > H) { s.y = 0; s.x = Math.random() * W; }
     }
 
-    // Player bullets
+    // Proyectiles del jugador
     for (let i = bullets.length - 1; i >= 0; i--) {
       const b = bullets[i];
       b.x += b.vx * dt;
       b.y += b.vy * dt;
-      if (b.y < -60) { bullets.splice(i, 1); continue; }
+      if (b.y < -50 || b.x < -30 || b.x > W + 30) { bullets.splice(i, 1); continue; }
 
-      // Hit Asteroids
+      // Asteroides
+      let consumed = false;
       for (let a = asteroids.length - 1; a >= 0; a--) {
         const ast = asteroids[a];
         if (Math.hypot(b.x - ast.x, b.y - ast.y) < ast.r + (b.w || 4) * 0.5) {
           ast.hp -= b.dmg;
-          spawnParticles(b.x, b.y, biome.asteroid, 4);
+          spawnParticles(b.x, b.y, '#94a3b8', 3);
           if (ast.hp <= 0) {
-            spawnParticles(ast.x, ast.y, biome.asteroid, 14);
+            spawnParticles(ast.x, ast.y, '#64748b', 12);
             asteroids.splice(a, 1);
           }
-          if (!b.isWave) { bullets.splice(i, 1); break; }
+          if (!b.isWave) { bullets.splice(i, 1); consumed = true; break; }
         }
       }
-      if (!bullets[i]) continue;
+      if (consumed) continue;
 
-      // Hit Enemies
+      // Enemigos
       for (let e = enemies.length - 1; e >= 0; e--) {
         const en = enemies[e];
         if (Math.hypot(b.x - en.x, b.y - en.y) < en.r + (b.w || 4) * 0.5) {
           en.hp -= b.dmg;
-          director.shotsHit++;
-          spawnParticles(b.x, b.y, en.isOrganic ? biome.orgPrimary : biome.mechPrimary, 5);
-          if (en.hp <= 0) {
-            destroyEnemy(e);
-          }
-          if (b.pierce && b.pierce > 1) {
-            b.pierce--;
-          } else {
-            bullets.splice(i, 1);
-            break;
-          }
+          spawnParticles(b.x, b.y, en.isOrganic ? biome.orgP : biome.mechP, 4);
+          if (en.hp <= 0) destroyEnemy(e);
+          if (b.pierce > 1) b.pierce--;
+          else { bullets.splice(i, 1); consumed = true; break; }
         }
       }
-      if (!bullets[i]) continue;
+      if (consumed) continue;
 
-      // Hit Boss & Modules
+      // Jefe
       if (boss) {
-        let hitSomething = false;
+        let hitBoss = false;
         for (let m = boss.modules.length - 1; m >= 0; m--) {
           const mod = boss.modules[m];
           const mx = boss.x + mod.ox;
           const my = boss.y + mod.oy;
           if (Math.hypot(b.x - mx, b.y - my) < mod.r + (b.w || 4) * 0.5) {
             mod.hp -= b.dmg;
-            director.shotsHit++;
-            spawnParticles(b.x, b.y, mod.organic ? biome.orgSecondary : biome.mechSecondary, 5);
+            spawnParticles(b.x, b.y, mod.organic ? biome.orgS : biome.mechS, 4);
             if (mod.hp <= 0) {
               audio.playExplosion(true);
-              shake = 8;
-              score += 450;
-              spawnParticles(mx, my, mod.organic ? biome.orgPrimary : biome.mechPrimary, 22);
+              shake = 7;
+              score += 400;
+              spawnParticles(mx, my, mod.organic ? biome.orgP : biome.mechP, 18);
               boss.modules.splice(m, 1);
             }
-            hitSomething = true;
+            hitBoss = true;
             break;
           }
         }
-        if (!hitSomething && Math.hypot(b.x - boss.x, b.y - boss.y) < boss.r + (b.w || 4) * 0.5) {
-          // Core takes reduced damage while modules remain
-          const mult = boss.modules.length > 0 ? 0.45 : 1.0;
+        if (!hitBoss && Math.hypot(b.x - boss.x, b.y - boss.y) < boss.r + (b.w || 4) * 0.5) {
+          const mult = boss.modules.length > 0 ? 0.5 : 1.0;
           boss.hp -= b.dmg * mult;
-          director.shotsHit++;
-          spawnParticles(b.x, b.y, boss.organic ? biome.orgPrimary : biome.mechPrimary, 5);
-          hitSomething = true;
+          spawnParticles(b.x, b.y, boss.organic ? biome.orgP : biome.mechP, 4);
+          hitBoss = true;
         }
-        if (hitSomething) {
-          if (b.pierce && b.pierce > 1) b.pierce--;
+        if (hitBoss) {
+          if (b.pierce > 1) b.pierce--;
           else bullets.splice(i, 1);
-
           if (boss.hp <= 0) {
             audio.playExplosion(true);
-            shake = 18;
-            score += 2500 * sector;
-            spawnParticles(boss.x, boss.y, biome.orgPrimary, 45);
-            spawnParticles(boss.x, boss.y, biome.mechPrimary, 45);
+            shake = 16;
+            score += 2000 * waveCount;
+            spawnParticles(boss.x, boss.y, biome.orgP, 35);
+            spawnParticles(boss.x, boss.y, biome.mechP, 35);
             boss = null;
-            advanceSector();
+            completeWave();
           }
         }
       }
     }
 
-    // Update Enemies (Space Invaders Formation + R-Type Dives)
+    // Formación de enemigos
     let hitEdge = false;
-    const formSpeed = (34 + director.threat * 18) * formationDir;
+    const fSpeed = (34 + director.threat * 16) * formationDir;
     for (const en of enemies) {
-      en.phase += dt * 3.5;
+      en.phase += dt * 4;
       if (!en.diving) {
         if (en.y < en.targetY) {
-          en.y += 110 * dt;
+          en.y += 120 * dt;
         } else {
-          en.x += formSpeed * dt;
-          if (en.x < 32 || en.x > W - 32) hitEdge = true;
+          en.x += fSpeed * dt;
+          if (en.x < 28 || en.x > W - 28) hitEdge = true;
         }
-        // Random dive trigger scaled by threat
-        if (en.y >= en.targetY && Math.random() < dt * 0.055 * director.threat) {
+        if (en.y >= en.targetY && Math.random() < dt * 0.05 * director.threat) {
           en.diving = true;
           const ang = Math.atan2(player.y - en.y, player.x - en.x);
-          const dSpd = 175 + director.threat * 38;
-          en.diveVx = Math.cos(ang) * dSpd;
-          en.diveVy = Math.sin(ang) * dSpd;
+          const spd = 175 + director.threat * 32;
+          en.vx = Math.cos(ang) * spd;
+          en.vy = Math.sin(ang) * spd;
         }
       } else {
-        en.x += en.diveVx * dt;
-        en.y += en.diveVy * dt;
-        if (en.y > H + 30) {
-          en.y = -20;
+        en.x += en.vx * dt;
+        en.y += en.vy * dt;
+        if (en.y > H + 30 || en.x < -30 || en.x > W + 30) {
+          en.y = -24;
+          en.x = Math.max(36, Math.min(W - 36, Math.random() * W));
           en.diving = false;
         }
       }
 
-      // Enemy Firing
-      en.fireTimer -= dt * (0.7 + director.threat * 0.35);
-      if (en.fireTimer <= 0 && en.y > 40 && en.y < H * 0.72) {
-        en.fireTimer = 2.4 + Math.random() * 2.2;
-        fireEnemyWeapon(en);
+      en.fireTimer -= dt * (0.7 + director.threat * 0.3);
+      if (en.fireTimer <= 0 && en.y > 40 && en.y < H * 0.7) {
+        en.fireTimer = 2.3 + Math.random() * 2.1;
+        const spd = 190 + director.threat * 28;
+        if (en.id === 'spitter_jelly') {
+          enemyBullets.push({ x: en.x, y: en.y + 8, vx: -40, vy: spd, r: 4, organic: true });
+          enemyBullets.push({ x: en.x, y: en.y + 8, vx: 40, vy: spd, r: 4, organic: true });
+        } else if (en.id === 'aegis_cruiser') {
+          const ang = Math.atan2(player.y - en.y, player.x - en.x);
+          enemyBullets.push({ x: en.x, y: en.y + 10, vx: Math.cos(ang) * spd * 1.1, vy: Math.sin(ang) * spd * 1.1, r: 4, organic: false });
+        } else {
+          enemyBullets.push({ x: en.x, y: en.y + 8, vx: 0, vy: spd, r: 3.5, organic: en.isOrganic });
+        }
       }
 
-      // Force Pod Ramming Damage
-      if (Math.hypot(en.x - pod.x, en.y - pod.y) < en.r + pod.r) {
-        en.hp -= 90 * dt;
-        if (Math.random() < 0.3) spawnParticles(pod.x, pod.y, biome.pod, 2);
+      // Colisión con Force Pod
+      if (Math.hypot(en.x - pod.x, en.y - pod.y) < en.r + pod.r + 2) {
+        en.hp -= 100 * dt;
         if (en.hp <= 0) {
           const idx = enemies.indexOf(en);
           if (idx !== -1) destroyEnemy(idx);
@@ -1154,84 +1285,72 @@
         }
       }
 
-      // Player Collision
+      // Colisión con Jugador
       if (player.invuln <= 0 && Math.hypot(en.x - player.x, en.y - player.y) < en.r + player.r - 3) {
-        damagePlayer(22);
+        damagePlayer(20);
       }
     }
 
     if (hitEdge) {
       formationDir *= -1;
       for (const en of enemies) {
-        if (!en.diving) en.targetY += 14;
+        if (!en.diving) en.targetY = Math.min(H * 0.46, en.targetY + 12);
       }
     }
 
-    // Update Modular Boss
+    // Jefe
     if (boss) {
-      boss.phase += dt * 1.4;
-      if (boss.y < boss.targetY) {
-        boss.y += 65 * dt;
-      } else {
-        boss.x = W / 2 + Math.sin(boss.phase) * (W * 0.26);
-      }
+      boss.phase += dt * 1.3;
+      if (boss.y < boss.targetY) boss.y += 65 * dt;
+      else boss.x = W * 0.5 + Math.sin(boss.phase) * (W * 0.24);
 
-      // Boss Core Attack
-      boss.timer -= dt * (0.8 + director.threat * 0.25);
+      boss.timer -= dt * (0.8 + director.threat * 0.2);
       if (boss.timer <= 0) {
-        boss.timer = 1.6;
-        const spread = boss.organic ? 5 : 3;
-        for (let s = 0; s < spread; s++) {
-          const a = Math.PI / 2 + (s - (spread - 1) / 2) * 0.24;
+        boss.timer = 1.5;
+        const count = boss.organic ? 5 : 3;
+        for (let s = 0; s < count; s++) {
+          const a = Math.PI * 0.5 + (s - (count - 1) * 0.5) * 0.24;
           enemyBullets.push({
-            x: boss.x, y: boss.y + boss.r * 0.6,
-            vx: Math.cos(a) * 230, vy: Math.sin(a) * 230,
-            r: 5, organic: boss.organic
+            x: boss.x, y: boss.y + 20,
+            vx: Math.cos(a) * 220, vy: Math.sin(a) * 220,
+            r: 4.5, organic: boss.organic
           });
         }
       }
-
-      // Modules Attack
       for (const mod of boss.modules) {
-        mod.timer -= dt * (0.75 + director.threat * 0.25);
+        mod.timer -= dt * (0.75 + director.threat * 0.2);
         if (mod.timer <= 0) {
-          mod.timer = mod.organic ? 2.1 : 1.7;
+          mod.timer = 1.9;
           const mx = boss.x + mod.ox;
           const my = boss.y + mod.oy;
           const ang = Math.atan2(player.y - my, player.x - mx);
           enemyBullets.push({
             x: mx, y: my,
-            vx: Math.cos(ang) * 245, vy: Math.sin(ang) * 245,
-            r: 4.5, organic: mod.organic
+            vx: Math.cos(ang) * 235, vy: Math.sin(ang) * 235,
+            r: 4, organic: mod.organic
           });
         }
       }
     }
 
-    // Enemy Bullets
+    // Balas enemigas
     for (let i = enemyBullets.length - 1; i >= 0; i--) {
       const eb = enemyBullets[i];
       eb.x += eb.vx * dt;
       eb.y += eb.vy * dt;
-      if (eb.y > H + 20 || eb.x < -20 || eb.x > W + 20) {
-        enemyBullets.splice(i, 1);
-        continue;
-      }
+      if (eb.y > H + 20 || eb.x < -20 || eb.x > W + 20) { enemyBullets.splice(i, 1); continue; }
 
-      // Blocked by Force Pod! (Classic R-Type mechanic)
       if (Math.hypot(eb.x - pod.x, eb.y - pod.y) < eb.r + pod.r + 3) {
         spawnParticles(eb.x, eb.y, biome.pod, 4);
         enemyBullets.splice(i, 1);
         continue;
       }
 
-      // Blocked by Asteroids (erodes cover like Space Invaders)
       let hitAst = false;
       for (let a = asteroids.length - 1; a >= 0; a--) {
         const ast = asteroids[a];
         if (Math.hypot(eb.x - ast.x, eb.y - ast.y) < ast.r + eb.r) {
           ast.hp -= 10;
-          spawnParticles(eb.x, eb.y, biome.asteroid, 3);
           if (ast.hp <= 0) asteroids.splice(a, 1);
           hitAst = true;
           break;
@@ -1239,14 +1358,12 @@
       }
       if (hitAst) { enemyBullets.splice(i, 1); continue; }
 
-      // Hit Player
       if (player.invuln <= 0 && Math.hypot(eb.x - player.x, eb.y - player.y) < eb.r + player.r - 4) {
         enemyBullets.splice(i, 1);
-        damagePlayer(16);
+        damagePlayer(15);
       }
     }
 
-    // Particles
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.x += p.vx * dt;
@@ -1255,85 +1372,112 @@
       if (p.life <= 0) particles.splice(i, 1);
     }
 
-    // Check Wave Clear
+    // Siguiente oleada automática y segura
     if (!boss && enemies.length === 0) {
-      waveInSector++;
-      spawnWave();
+      completeWave();
     }
 
     updateHUD();
   }
 
-  function firePrimary() {
-    audio.playShoot(false);
-    director.shotsFired++;
-    bullets.push({
-      x: player.x, y: player.y - 18,
-      vx: 0, vy: -760,
-      w: 4, h: 16, dmg: 12, isWave: false
-    });
-
-    // Pod auxiliary fire
-    if (pod.state === 'ATTACHED') {
-      bullets.push({ x: pod.x - 12, y: pod.y - 6, vx: -45, vy: -720, w: 3, h: 12, dmg: 7 });
-      bullets.push({ x: pod.x + 12, y: pod.y - 6, vx: 45, vy: -720, w: 3, h: 12, dmg: 7 });
-    } else {
-      bullets.push({ x: pod.x, y: pod.y - 12, vx: 0, vy: -740, w: 4, h: 14, dmg: 10 });
-    }
-  }
-
-  function fireEnemyWeapon(en) {
-    const spd = 195 + director.threat * 32;
-    if (en.id === 'spitter_jelly') {
-      // Twin organic spores
-      enemyBullets.push({ x: en.x - 6, y: en.y + 10, vx: -35, vy: spd, r: 4, organic: true });
-      enemyBullets.push({ x: en.x + 6, y: en.y + 10, vx: 35, vy: spd, r: 4, organic: true });
-    } else if (en.id === 'aegis_cruiser') {
-      const ang = Math.atan2(player.y - en.y, player.x - en.x);
-      enemyBullets.push({ x: en.x, y: en.y + 14, vx: Math.cos(ang) * spd * 1.15, vy: Math.sin(ang) * spd * 1.15, r: 4.5, organic: false });
-    } else {
-      enemyBullets.push({ x: en.x, y: en.y + 12, vx: 0, vy: spd, r: 3.5, organic: en.isOrganic });
-    }
-  }
-
-  function destroyEnemy(index) {
-    const en = enemies[index];
+  function destroyEnemy(idx) {
+    const en = enemies[idx];
     audio.playExplosion(false);
-    score += en.id === 'aegis_cruiser' ? 220 : 110;
-    const col = en.isOrganic ? biome.orgPrimary : biome.mechPrimary;
-    spawnParticles(en.x, en.y, col, 14);
+    score += en.id === 'aegis_cruiser' ? 200 : 100;
+    spawnParticles(en.x, en.y, en.isOrganic ? biome.orgP : biome.mechP, 12);
 
-    // Mitosis spore splits into 2 fast larvae
     if (en.id === 'mitosis_spore' && !en.isLarva) {
-      for (const side of [-1, 1]) {
+      for (const dir of [-1, 1]) {
         enemies.push({
-          id: 'mitosis_spore',
-          isOrganic: true,
-          isLarva: true,
-          x: en.x + side * 12,
-          y: en.y,
-          targetY: en.targetY,
-          r: 8,
-          hp: 10,
-          maxHp: 10,
-          phase: 0,
-          fireTimer: 99,
-          diving: true,
-          diveVx: side * 85,
-          diveVy: 220 + director.threat * 30
+          id: 'mitosis_spore', isOrganic: true, isLarva: true, spriteKey: 'mitosis_spore',
+          x: en.x + dir * 10, y: en.y, targetY: en.targetY,
+          r: 8, hp: 9, maxHp: 9, phase: 0, fireTimer: 99,
+          diving: true, vx: dir * 75, vy: 215 + director.threat * 25
         });
       }
     }
-    enemies.splice(index, 1);
+    enemies.splice(idx, 1);
+  }
+
+  function completeWave() {
+    waveCount++;
+    // Cambia de bioma cada 2 oleadas para renovar el universo
+    if (waveCount % 2 === 1) {
+      biome = BIOMES[Math.floor(Math.random() * BIOMES.length)];
+    }
+    // Cada 2 oleadas ofrece mejoras o desbloqueo de arma
+    if (waveCount % 2 === 0) {
+      openUpgradeScreen();
+    } else {
+      spawnWave();
+      showToast(`OLEADA ${waveCount}`);
+    }
+  }
+
+  function openUpgradeScreen() {
+    state = 'UPGRADE';
+    const grid = document.getElementById('upgrade-grid');
+    grid.innerHTML = '';
+
+    const lockedWeapons = WEAPON_TYPES.filter(w => !unlockedWeapons.includes(w));
+    const options = [];
+
+    if (lockedWeapons.length > 0) {
+      const newW = lockedWeapons[0];
+      options.push({
+        title: `ARMA: ${WEAPON_LABELS[newW]}`,
+        desc: newW === 'SPREAD'
+          ? 'Disparo en abanico de 5 proyectiles para controlar oleadas.'
+          : 'Núcleo de plasma perforante de alto impacto.',
+        apply: () => {
+          unlockedWeapons.push(newW);
+          weaponIdx = unlockedWeapons.length - 1;
+        }
+      });
+    }
+
+    options.push({
+      title: 'SOBRECARGA DE ARMA',
+      desc: `Aumenta el daño del armamento actual (Nv. ${weaponPowerLvl + 1}).`,
+      apply: () => { weaponPowerLvl++; }
+    });
+
+    options.push({
+      title: 'NÚCLEO FORCE POD',
+      desc: `Potencia el disparo y el impacto del satélite (Nv. ${podPowerLvl + 1}).`,
+      apply: () => { podPowerLvl++; }
+    });
+
+    options.push({
+      title: 'REPARACIÓN DE CASCO',
+      desc: 'Restaura +45 de integridad de escudo.',
+      apply: () => { player.hp = Math.min(player.maxHp, player.hp + 45); }
+    });
+
+    options.slice(0, 3).forEach(opt => {
+      const card = document.createElement('div');
+      card.className = 'up-card';
+      card.innerHTML = `<strong style="color:var(--accent); font-size:12px;">${opt.title}</strong><span style="font-size:11px; color:var(--muted); line-height:1.4;">${opt.desc}</span>`;
+      card.addEventListener('click', () => {
+        opt.apply();
+        document.getElementById('upgrade-screen').classList.add('hidden');
+        state = 'PLAYING';
+        spawnWave();
+        updateHUD();
+      });
+      grid.appendChild(card);
+    });
+
+    document.getElementById('upgrade-screen').classList.remove('hidden');
   }
 
   function damagePlayer(amt) {
     player.hp = Math.max(0, player.hp - amt);
-    player.invuln = 1.1;
-    shake = 12;
+    player.invuln = 1.05;
+    shake = 11;
     audio.playExplosion(true);
-    director.onPlayerHit();
-    spawnParticles(player.x, player.y, biome.player, 18);
+    director.onHit();
+    spawnParticles(player.x, player.y, biome.playerS, 16);
 
     if (player.hp <= 0) {
       state = 'GAMEOVER';
@@ -1341,407 +1485,236 @@
       document.getElementById('touch-ui').classList.add('hidden');
       document.getElementById('gameover-screen').classList.remove('hidden');
       document.getElementById('go-stats').textContent =
-        `Puntuación: ${score.toLocaleString()} // Sector 0${sector} // Especies descubiertas: ${discoveredSpecies.size}/${SPECIES_CATALOG.length}`;
+        `Puntuación: ${score.toLocaleString()} · Oleada: ${waveCount} · Códice: ${discoveredSpecies.size}/${SPECIES_CATALOG.length}`;
     }
-  }
-
-  function advanceSector() {
-    sector++;
-    waveInSector = 1;
-    player.hp = Math.min(player.maxHp, player.hp + 35); // Repair bonus
-    biome = BIOMES[(sector - 1) % BIOMES.length];
-    document.getElementById('biome-name').textContent = `SECTOR 0${sector} // ${biome.name}`;
-    spawnAsteroids();
-    showToast(`ENTRANDO A ${biome.name}`);
   }
 
   function spawnParticles(x, y, color, count) {
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
-      const spd = 40 + Math.random() * 190;
+      const spd = 45 + Math.random() * 170;
       particles.push({
         x, y,
-        vx: Math.cos(a) * spd,
-        vy: Math.sin(a) * spd,
-        life: 0.25 + Math.random() * 0.35,
-        maxLife: 0.6,
-        color,
-        size: 1.5 + Math.random() * 2.5
+        vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+        life: 0.22 + Math.random() * 0.3, maxLife: 0.52,
+        color, size: 3
       });
     }
   }
 
   // =========================================================================
-  // 9. RENDERING (Vector & Organic Procedural Art)
+  // 10. RENDERIZADO PIXEL ART
   // =========================================================================
+  function drawPixelSprite(c, key, x, y, scale, pCol, sCol) {
+    const spr = buildSpriteCanvas(SPRITES[key], pCol, sCol);
+    const w = spr.width * scale;
+    const h = spr.height * scale;
+    c.drawImage(spr, Math.round(x - w * 0.5), Math.round(y - h * 0.5), w, h);
+  }
+
   function draw() {
     ctx.save();
     if (shake > 0) {
-      ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+      ctx.translate(Math.round((Math.random() - 0.5) * shake), Math.round((Math.random() - 0.5) * shake));
     }
 
-    // Background Biome Gradient
     const grad = ctx.createLinearGradient(0, 0, 0, H);
     grad.addColorStop(0, biome.bgTop);
     grad.addColorStop(1, biome.bgBot);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
-    // Procedural Nebula Clouds
-    const neb1 = ctx.createRadialGradient(W * 0.25, H * 0.3, 10, W * 0.25, H * 0.3, W * 0.6);
-    neb1.addColorStop(0, biome.nebula1);
-    neb1.addColorStop(1, 'transparent');
-    ctx.fillStyle = neb1;
+    const n1 = ctx.createRadialGradient(W * 0.3, H * 0.28, 10, W * 0.3, H * 0.28, W * 0.65);
+    n1.addColorStop(0, biome.nebula1);
+    n1.addColorStop(1, 'transparent');
+    ctx.fillStyle = n1;
     ctx.fillRect(0, 0, W, H);
 
-    const neb2 = ctx.createRadialGradient(W * 0.78, H * 0.68, 10, W * 0.78, H * 0.68, W * 0.55);
-    neb2.addColorStop(0, biome.nebula2);
-    neb2.addColorStop(1, 'transparent');
-    ctx.fillStyle = neb2;
-    ctx.fillRect(0, 0, W, H);
-
-    // Stars
     ctx.fillStyle = 'rgba(255,255,255,0.65)';
     for (const s of stars) {
-      ctx.fillRect(s.x, s.y, s.size, s.size);
+      ctx.fillRect(Math.round(s.x), Math.round(s.y), s.sz, s.sz);
     }
 
-    // Destructible Asteroids (Space Invaders Cover)
+    // Asteroides pixelados
     for (const ast of asteroids) {
-      ctx.save();
-      ctx.translate(ast.x, ast.y);
-      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
       ctx.fillStyle = biome.asteroid;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ast.pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
+      ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+      ctx.lineWidth = 2;
+      ctx.fillRect(Math.round(ast.x - 16), Math.round(ast.y - 14), 32, 28);
+      ctx.strokeRect(Math.round(ast.x - 16), Math.round(ast.y - 14), 32, 28);
     }
 
-    // Player Bullets
+    // Balas del jugador
     for (const b of bullets) {
-      ctx.save();
-      ctx.shadowBlur = b.isWave ? 16 : 8;
-      ctx.shadowColor = b.isWave ? '#ffd166' : biome.player;
-      ctx.fillStyle = b.isWave ? '#fffbeb' : biome.player;
-      if (b.isWave) {
-        ctx.beginPath();
-        ctx.ellipse(b.x, b.y, b.w * 0.5, b.h * 0.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        ctx.fillRect(b.x - b.w * 0.5, b.y - b.h * 0.5, b.w, b.h);
-      }
-      ctx.restore();
+      ctx.fillStyle = b.isWave ? '#ffd166' : (b.color || '#ffd166');
+      ctx.fillRect(Math.round(b.x - b.w * 0.5), Math.round(b.y - b.h * 0.5), b.w, b.h);
     }
 
-    // Enemies
+    // Enemigos
     for (const en of enemies) {
-      drawEnemyEntity(ctx, en.id, en.x, en.y, en.r, en.phase, biome);
+      const pCol = en.isOrganic ? biome.orgP : biome.mechP;
+      const sCol = en.isOrganic ? biome.orgS : biome.mechS;
+      const bob = Math.sin(en.phase) * 2;
+      drawPixelSprite(ctx, en.spriteKey, en.x, en.y + bob, 2.6, pCol, sCol);
     }
 
-    // Modular Boss
+    // Jefe
     if (boss) {
-      drawBoss(ctx, boss, biome);
+      for (const mod of boss.modules) {
+        const mx = boss.x + mod.ox;
+        const my = boss.y + mod.oy;
+        ctx.fillStyle = mod.organic ? biome.orgS : biome.mechS;
+        ctx.fillRect(Math.round(mx - 10), Math.round(my - 10), 20, 20);
+      }
+      drawPixelSprite(
+        ctx, 'leviathan_boss', boss.x, boss.y, 3.6,
+        boss.organic ? biome.orgP : biome.mechP,
+        boss.organic ? biome.orgS : biome.mechS
+      );
+      // Barra de vida del jefe
+      const bw = 130;
+      ctx.fillStyle = 'rgba(0,0,0,0.75)';
+      ctx.fillRect(Math.round(boss.x - bw * 0.5), Math.round(boss.y - 44), bw, 6);
+      ctx.fillStyle = '#ffd166';
+      ctx.fillRect(Math.round(boss.x - bw * 0.5), Math.round(boss.y - 44), Math.round(bw * Math.max(0, boss.hp / boss.maxHp)), 6);
     }
 
     // Force Pod
-    ctx.save();
-    ctx.translate(pod.x, pod.y);
-    ctx.shadowBlur = 14;
-    ctx.shadowColor = biome.pod;
     ctx.fillStyle = biome.pod;
-    ctx.beginPath();
-    ctx.arc(0, 0, pod.r, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fillRect(Math.round(pod.x - 8), Math.round(pod.y - 8), 16, 16);
     ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(0, 0, pod.r + 4, pod.angle, pod.angle + Math.PI * 1.2);
-    ctx.stroke();
-    ctx.restore();
+    ctx.lineWidth = 2;
+    ctx.strokeRect(Math.round(pod.x - 8), Math.round(pod.y - 8), 16, 16);
 
-    // Player Ship
-    if (state === 'PLAYING' && (player.invuln <= 0 || Math.floor(time * 18) % 2 === 0)) {
-      ctx.save();
-      ctx.translate(player.x, player.y);
-      ctx.shadowBlur = 14;
-      ctx.shadowColor = biome.player;
-
-      // Engine flame
-      ctx.fillStyle = '#ffd166';
-      ctx.beginPath();
-      ctx.moveTo(-5, 14);
-      ctx.lineTo(5, 14);
-      ctx.lineTo(0, 22 + Math.sin(time * 40) * 5);
-      ctx.closePath();
-      ctx.fill();
-
-      // Sleek R-Type Arrowhead Hull
-      ctx.fillStyle = '#f8fafc';
-      ctx.strokeStyle = biome.player;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(0, -20);
-      ctx.lineTo(16, 12);
-      ctx.lineTo(6, 9);
-      ctx.lineTo(0, 14);
-      ctx.lineTo(-6, 9);
-      ctx.lineTo(-16, 12);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Charge aura
+    // Jugador
+    if ((state === 'PLAYING' || state === 'UPGRADE') && (player.invuln <= 0 || Math.floor(time * 16) % 2 === 0)) {
+      drawPixelSprite(ctx, 'player', player.x, player.y, 2.8, biome.playerP, biome.playerS);
       if (player.charge > 0.05) {
-        ctx.strokeStyle = '#ffd166';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(0, -22, 6 + player.charge * 12, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.fillStyle = '#ffd166';
+        const sz = Math.round(6 + player.charge * 14);
+        ctx.fillRect(Math.round(player.x - sz * 0.5), Math.round(player.y - 28 - sz * 0.5), sz, sz);
       }
-      ctx.restore();
     }
 
-    // Enemy Bullets
+    // Balas enemigas
     for (const eb of enemyBullets) {
-      ctx.save();
-      ctx.fillStyle = eb.organic ? biome.orgSecondary : biome.bulletEnemy;
-      ctx.shadowBlur = 8;
-      ctx.shadowColor = ctx.fillStyle;
-      ctx.beginPath();
-      ctx.arc(eb.x, eb.y, eb.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      ctx.fillStyle = eb.organic ? biome.orgS : biome.bulletEnemy;
+      ctx.fillRect(Math.round(eb.x - eb.r), Math.round(eb.y - eb.r), eb.r * 2, eb.r * 2);
     }
 
-    // Particles
+    // Partículas
     for (const p of particles) {
       ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
       ctx.fillStyle = p.color;
-      ctx.fillRect(p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
+      ctx.fillRect(Math.round(p.x - p.size * 0.5), Math.round(p.y - p.size * 0.5), p.size, p.size);
     }
     ctx.globalAlpha = 1;
     ctx.restore();
   }
 
-  function drawEnemyEntity(c, id, x, y, r, phase, pal) {
-    c.save();
-    c.translate(x, y);
-    if (id === 'spitter_jelly') {
-      // Organic pulsing jellyfish with animated tentacles
-      const pulse = Math.sin(phase) * 2.5;
-      c.strokeStyle = pal.orgSecondary;
-      c.lineWidth = 1.6;
-      for (let t = -2; t <= 2; t++) {
-        c.beginPath();
-        c.moveTo(t * 4, 2);
-        c.quadraticCurveTo(t * 6 + Math.sin(phase + t) * 4, 10, t * 4 - Math.sin(phase) * 3, 18);
-        c.stroke();
-      }
-      c.fillStyle = pal.orgPrimary;
-      c.beginPath();
-      c.arc(0, 0, r + pulse * 0.5, Math.PI, 0);
-      c.quadraticCurveTo(0, 6, -(r + pulse * 0.5), 0);
-      c.fill();
-    } else if (id === 'mitosis_spore') {
-      // Organic cellular cluster
-      c.fillStyle = pal.orgPrimary;
-      c.strokeStyle = pal.orgSecondary;
-      c.lineWidth = 2;
-      for (let i = 0; i < 3; i++) {
-        const a = phase * 0.6 + (i * Math.PI * 2) / 3;
-        c.beginPath();
-        c.arc(Math.cos(a) * (r * 0.35), Math.sin(a) * (r * 0.35), r * 0.62, 0, Math.PI * 2);
-        c.fill();
-        c.stroke();
-      }
-    } else if (id === 'aegis_cruiser') {
-      // Heavy Mechanical Cruiser
-      c.fillStyle = pal.mechPrimary;
-      c.strokeStyle = pal.mechSecondary;
-      c.lineWidth = 2;
-      c.beginPath();
-      c.moveTo(-r, -r * 0.6);
-      c.lineTo(r, -r * 0.6);
-      c.lineTo(r * 0.7, r);
-      c.lineTo(-r * 0.7, r);
-      c.closePath();
-      c.fill();
-      c.stroke();
-    } else if (id === 'viper_striker') {
-      // Sharp Mechanical Interceptor
-      c.fillStyle = pal.mechSecondary;
-      c.beginPath();
-      c.moveTo(0, r + 4);
-      c.lineTo(r, -r);
-      c.lineTo(0, -r * 0.4);
-      c.lineTo(-r, -r);
-      c.closePath();
-      c.fill();
-    } else {
-      // Classic Geometric Invader Drone
-      c.fillStyle = pal.mechPrimary;
-      c.strokeStyle = pal.mechSecondary;
-      c.lineWidth = 1.8;
-      c.beginPath();
-      c.moveTo(-r, -r * 0.5);
-      c.lineTo(0, -r);
-      c.lineTo(r, -r * 0.5);
-      c.lineTo(r * 0.6, r * 0.8);
-      c.lineTo(-r * 0.6, r * 0.8);
-      c.closePath();
-      c.fill();
-      c.stroke();
-    }
-    c.restore();
-  }
-
-  function drawBoss(c, b, pal) {
-    c.save();
-    c.translate(b.x, b.y);
-
-    // Connecting struts/tendrils to modules
-    for (const mod of b.modules) {
-      c.strokeStyle = mod.organic ? pal.orgSecondary : pal.mechSecondary;
-      c.lineWidth = 4;
-      c.beginPath();
-      c.moveTo(0, 0);
-      c.lineTo(mod.ox, mod.oy);
-      c.stroke();
-    }
-
-    // Core
-    c.fillStyle = b.organic ? pal.orgPrimary : pal.mechPrimary;
-    c.strokeStyle = '#ffffff';
-    c.lineWidth = 2.5;
-    c.beginPath();
-    if (b.organic) {
-      const pulse = Math.sin(time * 5) * 4;
-      c.arc(0, 0, b.r + pulse, 0, Math.PI * 2);
-    } else {
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2;
-        const px = Math.cos(a) * b.r;
-        const py = Math.sin(a) * b.r;
-        i === 0 ? c.moveTo(px, py) : c.lineTo(px, py);
-      }
-      c.closePath();
-    }
-    c.fill();
-    c.stroke();
-
-    // Modules
-    for (const mod of b.modules) {
-      c.save();
-      c.translate(mod.ox, mod.oy);
-      c.fillStyle = mod.organic ? pal.orgSecondary : pal.mechSecondary;
-      c.beginPath();
-      c.arc(0, 0, mod.r, 0, Math.PI * 2);
-      c.fill();
-      c.restore();
-    }
-
-    // Boss HP Bar
-    const barW = 140;
-    c.fillStyle = 'rgba(0,0,0,0.65)';
-    c.fillRect(-barW / 2, -b.r - 22, barW, 6);
-    c.fillStyle = '#ffd166';
-    c.fillRect(-barW / 2, -b.r - 22, barW * Math.max(0, b.hp / b.maxHp), 6);
-    c.restore();
-  }
-
   // =========================================================================
-  // 10. HUD, CODEX UI & GAME LOOP
+  // 11. HUD, CÓDICE CON SPRITES Y BUCLE
   // =========================================================================
   function updateHUD() {
     document.getElementById('hp-bar').style.width = `${(player.hp / player.maxHp) * 100}%`;
     document.getElementById('charge-bar').style.width = `${player.charge * 100}%`;
     document.getElementById('score-val').textContent = String(score).padStart(6, '0');
-    document.getElementById('threat-val').textContent = `AMENAZA ${director.threat.toFixed(1)}x`;
-  }
-
-  function updatePodHUD() {
-    const el = document.getElementById('pod-status');
-    el.textContent = pod.state === 'ATTACHED' ? 'ACOPLADO' : (pod.state === 'DEPLOYED' ? 'DESPLEGADO' : 'RETORNANDO');
+    document.getElementById('biome-name').textContent = `W${waveCount} · ${biome.name.split(' ')[0]}`;
+    document.getElementById('wave-threat').textContent = `AMENAZA ${director.threat.toFixed(1)}x`;
+    document.getElementById('weapon-name').textContent = `ARMA: ${WEAPON_LABELS[currentWeapon()]}`;
+    document.getElementById('pod-status').textContent = `POD: ${pod.state === 'ATTACHED' ? 'ACOPLADO' : 'LIBRE'}`;
   }
 
   function showToast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.add('show');
-    clearTimeout(t._timer);
-    t._timer = setTimeout(() => t.classList.remove('show'), 2400);
+    clearTimeout(t._t);
+    t._t = setTimeout(() => t.classList.remove('show'), 2000);
   }
 
   function renderCodex() {
     const grid = document.getElementById('codex-grid');
     grid.innerHTML = '';
+
     SPECIES_CATALOG.forEach((sp, idx) => {
       const unlocked = discoveredSpecies.has(sp.id);
+      const pal = BIOMES[idx % BIOMES.length];
+
       const card = document.createElement('div');
       card.className = `codex-card ${unlocked ? '' : 'locked'}`;
 
       const cv = document.createElement('canvas');
-      cv.width = 220;
-      cv.height = 90;
+      cv.width = 200;
+      cv.height = 84;
       cv.className = 'codex-preview';
       const cctx = cv.getContext('2d');
-      const pal = BIOMES[idx % BIOMES.length];
+      cctx.imageSmoothingEnabled = false;
       cctx.fillStyle = pal.bgBot;
-      cctx.fillRect(0, 0, 220, 90);
+      cctx.fillRect(0, 0, 200, 84);
 
       if (unlocked) {
-        if (sp.id === 'leviathan_boss') {
-          drawBoss(cctx, {
-            x: 110, y: 48, r: 22, hp: 100, maxHp: 100, organic: true,
-            modules: [{ ox: -42, oy: 0, r: 10, organic: false }, { ox: 42, oy: 0, r: 10, organic: true }]
-          }, pal);
-        } else {
-          drawEnemyEntity(cctx, sp.id, 110, 45, 18, 1.2, pal);
-        }
+        const isOrg = sp.type === 'ORGÁNICA';
+        drawPixelSprite(
+          cctx, sp.spriteKey, 100, 42, sp.id === 'leviathan_boss' ? 4.2 : 4.5,
+          isOrg ? pal.orgP : pal.mechP,
+          isOrg ? pal.orgS : pal.mechS
+        );
       } else {
-        cctx.fillStyle = '#475569';
-        cctx.font = 'bold 22px sans-serif';
+        cctx.fillStyle = '#64748b';
+        cctx.font = 'bold 20px monospace';
         cctx.textAlign = 'center';
-        cctx.fillText('?', 110, 52);
+        cctx.fillText('?', 100, 49);
       }
 
-      card.appendChild(cv);
-      card.innerHTML += `
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span class="tag-pill ${sp.tagClass}">${unlocked ? sp.type : 'DESCONOCIDO'}</span>
-          <span style="font-size:10px; color:var(--muted);">AMENAZA: ${unlocked ? sp.threat : '---'}</span>
-        </div>
-        <div style="font-weight:700; font-size:14px;">${unlocked ? sp.name : 'ESPECIE NO AVISTADA'}</div>
-        <div style="font-size:11px; color:var(--muted); line-height:1.4;">
-          ${unlocked ? sp.desc : 'Explora sectores profundos para registrar esta entidad.'}
-        </div>
-        ${unlocked ? `<div style="font-size:10px; color:var(--accent); margin-top:auto;">TÁCTICA: ${sp.weakness}</div>` : ''}
-      `;
+      const topRow = document.createElement('div');
+      topRow.style.cssText = 'display:flex; justify-content:space-between; align-items:center;';
+      const pill = document.createElement('span');
+      pill.className = `tag-pill ${sp.tagClass}`;
+      pill.textContent = unlocked ? sp.type : 'SIN DATOS';
+      const thr = document.createElement('span');
+      thr.style.cssText = 'font-size:9px; color:var(--muted);';
+      thr.textContent = unlocked ? sp.threat : '---';
+      topRow.append(pill, thr);
+
+      const title = document.createElement('div');
+      title.style.cssText = 'font-weight:700; font-size:13px;';
+      title.textContent = unlocked ? sp.name : 'ESPECIE DESCONOCIDA';
+
+      const desc = document.createElement('div');
+      desc.style.cssText = 'font-size:11px; color:var(--muted); line-height:1.35;';
+      desc.textContent = unlocked ? sp.desc : 'Avanza en las oleadas para catalogar.';
+
+      const weak = document.createElement('div');
+      weak.style.cssText = 'font-size:10px; color:var(--accent); margin-top:auto;';
+      weak.textContent = unlocked ? `TÁCTICA: ${sp.weakness}` : '';
+
+      card.append(cv, topRow, title, desc, weak);
       grid.appendChild(card);
     });
+
+    document.getElementById('codex-scroll').scrollTop = 0;
   }
 
   function startNewRun() {
     audio.init();
     biome = BIOMES[Math.floor(Math.random() * BIOMES.length)];
-    sector = 1;
-    waveInSector = 1;
+    waveCount = 1;
     score = 0;
+    unlockedWeapons = ['LASER'];
+    weaponIdx = 0;
+    weaponPowerLvl = 1;
+    podPowerLvl = 1;
     director.threat = 1.0;
-    director.shotsFired = 0;
-    director.shotsHit = 0;
     director.noHitTimer = 0;
 
-    player.x = W / 2;
-    player.y = H * 0.82;
+    player.x = W * 0.5;
+    player.y = H * 0.78;
     player.hp = player.maxHp;
     player.charge = 0;
     player.charging = false;
     player.invuln = 1.0;
+    player.pulseCooldown = 0;
 
     pod.state = 'ATTACHED';
     pod.x = player.x;
@@ -1749,24 +1722,22 @@
 
     bullets = [];
     enemyBullets = [];
+    asteroids = [];
     particles = [];
-    boss = null;
+    activeDragId = null;
 
     initStars();
-    spawnAsteroids();
     spawnWave();
-    updatePodHUD();
 
-    document.getElementById('biome-name').textContent = `SECTOR 01 // ${biome.name}`;
     document.getElementById('menu-screen').classList.add('hidden');
     document.getElementById('gameover-screen').classList.add('hidden');
+    document.getElementById('upgrade-screen').classList.add('hidden');
     document.getElementById('codex-screen').classList.add('hidden');
     document.getElementById('hud').classList.remove('hidden');
     document.getElementById('touch-ui').classList.remove('hidden');
     state = 'PLAYING';
   }
 
-  // UI Button Listeners
   document.getElementById('btn-start').addEventListener('click', startNewRun);
   document.getElementById('btn-retry').addEventListener('click', startNewRun);
   document.getElementById('btn-codex').addEventListener('click', () => {
@@ -1790,7 +1761,6 @@
     else if (state === 'PAUSED') { state = 'PLAYING'; e.target.textContent = 'PAUSA'; }
   });
 
-  // Main Animation Loop
   let lastTime = performance.now();
   initStars();
   function loop(now) {
