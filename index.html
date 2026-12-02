@@ -3,11 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>XENO-ZONES // R-Invaders Procedural</title>
+<title>XENO-ORBS // R-Invaders Procedural</title>
 <style>
   :root {
     --bg: #040508;
-    --panel: rgba(11, 15, 26, 0.94);
     --border: rgba(255, 255, 255, 0.16);
     --text: #f1f5f9;
     --muted: #94a3b8;
@@ -120,10 +119,7 @@
     cursor: pointer;
     touch-action: manipulation;
   }
-  .t-btn.locked-btn {
-    opacity: 0.35;
-    border-style: dashed;
-  }
+  .t-btn.locked-btn { opacity: 0.35; border-style: dashed; }
   .t-btn.active, .t-btn:active {
     border-color: var(--accent);
     background: rgba(0, 240, 255, 0.22);
@@ -132,7 +128,7 @@
   .t-btn .sub { font-size: 8px; color: var(--muted); margin-top: 2px; }
   .t-btn.wide { width: 78px; }
 
-  /* Overlays y Fade-In */
+  /* Overlays */
   .overlay {
     position: fixed;
     inset: 0;
@@ -154,7 +150,6 @@
     visibility: hidden;
     pointer-events: none;
   }
-
   .title-tag {
     font-size: 10px;
     letter-spacing: 0.2em;
@@ -193,47 +188,6 @@
   }
   .btn.primary { background: var(--accent); color: #030508; border-color: var(--accent); }
   .btn:active { transform: scale(0.96); }
-
-  /* Mejoras con Miniatura y Fade-In */
-  #upgrade-screen > * {
-    transform: translateY(10px);
-    transition: transform 0.35s ease;
-  }
-  #upgrade-screen:not(.fade-hidden) > * {
-    transform: translateY(0);
-  }
-  .upgrade-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-    gap: 12px;
-    width: 100%;
-    max-width: 700px;
-    margin-top: 8px;
-  }
-  .up-card {
-    background: rgba(16, 22, 36, 0.96);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 12px;
-    text-align: left;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    transition: border-color 0.2s, transform 0.15s;
-  }
-  .up-card:hover, .up-card:active {
-    border-color: var(--accent);
-    transform: translateY(-2px);
-  }
-  .up-demo {
-    width: 100%;
-    height: 54px;
-    background: #050811;
-    border-radius: 4px;
-    border: 1px solid rgba(255,255,255,0.08);
-    image-rendering: pixelated;
-  }
 
   /* Códice */
   #codex-screen { justify-content: flex-start; padding-top: 16px; }
@@ -326,19 +280,19 @@
     </div>
 
     <div class="hud-col hud-right">
-      <span class="hud-label" id="weapon-label">ARMA: LÁSER</span>
+      <span class="hud-label" id="weapon-label">ARMA: LÁSER NV.1</span>
       <span class="hud-label" id="gear-label" style="color:var(--gold);">POD: NO // TOR: NO</span>
       <button class="btn" id="btn-pause" style="padding:3px 8px; font-size:9px; margin-top:2px; pointer-events:auto;">PAUSA</button>
     </div>
   </div>
 
-  <div class="toast" id="toast">AVISO</div>
+  <div class="toast" id="toast">ORBE RECOGIDO</div>
 
   <!-- Controles Táctiles -->
   <div class="touch-controls fade-hidden" id="touch-ui">
     <div class="ctrl-cluster">
-      <div class="t-btn locked-btn" id="btn-pod">POD<span class="sub">BLOQUEADO</span></div>
-      <div class="t-btn locked-btn" id="btn-turret">TORRE<span class="sub">BLOQUEADO</span></div>
+      <div class="t-btn locked-btn" id="btn-pod">POD<span class="sub">ORBE</span></div>
+      <div class="t-btn locked-btn" id="btn-turret">TORRE<span class="sub">ORBE</span></div>
     </div>
     <div class="ctrl-cluster">
       <div class="t-btn wide" id="btn-beam">WAVE<span class="sub">CARGAR</span></div>
@@ -347,10 +301,10 @@
 
   <!-- Menú Principal -->
   <div class="overlay" id="menu-screen">
-    <div class="title-tag">5 Zonas · Patrones Tácticos · Pixel Art</div>
-    <h1>XENO-ZONES</h1>
+    <div class="title-tag">Siluetas Invaders Procedurales · Orbes de Mejora</div>
+    <h1>XENO-ORBS</h1>
     <p class="subtitle">
-      Inicia con tu disparo base y el <strong>Cañón Wave</strong>. Desbloquea el <strong>Force Pod</strong>, <strong>Torretas</strong> y nuevas armas entre oleadas frente a criaturas orgánicas, unidades mecánicas y jefes exigentes.
+      Recoge los <strong>orbes</strong> que sueltan los enemigos para mejorar tu arma, desbloquear el <strong>Force Pod</strong> y desplegar <strong>Torretas</strong> de forma gradual.
     </p>
     <div class="btn-row">
       <button class="btn primary" id="btn-start">Iniciar Partida</button>
@@ -359,19 +313,11 @@
     </div>
   </div>
 
-  <!-- Mejoras con Fade-In y Miniaturas -->
-  <div class="overlay fade-hidden" id="upgrade-screen">
-    <div class="title-tag" style="color:var(--gold);">Oleada Superada</div>
-    <h2 style="font-size:22px; margin-bottom:6px;">ELIGE UNA MEJORA</h2>
-    <p class="subtitle" style="margin-bottom:10px;">El arma seleccionada quedará activa.</p>
-    <div class="upgrade-grid" id="upgrade-grid"></div>
-  </div>
-
   <!-- Códice -->
   <div class="overlay fade-hidden" id="codex-screen">
     <div class="codex-header">
       <div style="text-align:left;">
-        <div class="title-tag" style="margin:0;">Especies y Jefes</div>
+        <div class="title-tag" style="margin:0;">Registro Táctico</div>
         <h2 style="font-size:18px;">CÓDICE XENOBIOLÓGICO</h2>
       </div>
       <button class="btn" id="btn-close-codex">Cerrar</button>
@@ -383,7 +329,7 @@
 
   <!-- Game Over -->
   <div class="overlay fade-hidden" id="gameover-screen">
-    <div class="title-tag" style="color:var(--accent2);">Nave Destruida</div>
+    <div class="title-tag" style="color:var(--accent2);">Unidad Perdida</div>
     <h1>FIN DE PARTIDA</h1>
     <p class="subtitle" id="go-stats"></p>
     <div class="btn-row">
@@ -399,124 +345,175 @@
   'use strict';
 
   // =========================================================================
-  // 1. POOL CURADO DE PARTES Y ENEMIGOS (VARIEDAD REAL PARA 5 ZONAS)
+  // 1. SILUETAS PROCEDURALES UNIFICADAS (ESTILO INVADERS COHESIVO)
+  // Genera matrices simétricas 11x8 con núcleo, caparazón y apéndices unidos
   // =========================================================================
-  const HEAD_VARIANTS = [
-    // Mecánicas (0..2)
-    [[0,1,1,1,0],[1,1,2,1,1],[1,0,1,0,1]],
-    [[1,1,1,1,1],[0,1,2,1,0],[0,0,1,0,0]],
-    [[0,0,1,0,0],[0,1,2,1,0],[1,1,1,1,1]],
-    // Orgánicas (3..5)
-    [[0,1,1,1,0],[1,2,1,2,1],[0,1,1,1,0]],
-    [[1,0,1,0,1],[0,1,2,1,0],[1,1,0,1,1]],
-    [[0,1,2,1,0],[1,1,1,1,1],[0,1,0,1,0]]
-  ];
+  function generateInvaderMatrix(seed, isOrganic) {
+    const rows = 8;
+    const halfCols = 6; // simetría bilateral sobre 11 columnas
+    const grid = Array.from({ length: rows }, () => Array(11).fill(0));
 
-  const WING_VARIANTS = [
-    // Mecánicas
-    [[1,1,0],[1,1,1],[0,1,1]],
-    [[0,1,1],[1,1,1],[1,0,0]],
-    [[1,0,1],[1,1,1],[1,0,1]],
-    // Orgánicas
-    [[0,1,1],[1,1,0],[0,1,1]],
-    [[1,1,0],[0,1,1],[1,1,0]],
-    [[0,1,0],[1,1,1],[0,1,0]]
-  ];
+    // Núcleo central compacto para que no haya piezas flotantes sueltas
+    for (let r = 2; r <= 5; r++) {
+      grid[r][5] = 1;
+    }
+    grid[3][4] = 1; grid[3][6] = 1;
+    grid[4][4] = 1; grid[4][6] = 1;
 
-  const LEG_VARIANTS = [
-    [[1,0],[1,1],[0,1]],
-    [[0,1],[1,1],[1,0]],
-    [[1,1],[0,1],[1,0]],
-    [[0,1],[1,0],[1,1]]
-  ];
+    // Crecimiento simétrico conectado al cuerpo
+    let s = Math.floor(seed * 99991) + 17;
+    const rand = () => {
+      s = (s * 1664525 + 1013904223) % 4294967296;
+      return s / 4294967296;
+    };
 
-  const ENEMY_SPECIES = [
+    for (let r = 1; r < rows - 1; r++) {
+      for (let c = 1; c <= 4; c++) {
+        const hasNeighbor =
+          grid[r][c + 1] > 0 ||
+          grid[r - 1][c] > 0 ||
+          grid[r + 1][c] > 0;
+        const prob = isOrganic ? 0.56 : 0.48;
+        if (hasNeighbor && rand() < prob) {
+          const val = (r === 2 && c >= 3) ? 2 : 1; // 2 = ojo/sensor
+          grid[r][c] = val;
+          grid[r][10 - c] = val;
+        }
+      }
+    }
+
+    // Patas o tentáculos inferiores conectados
+    for (let c = 2; c <= 8; c += 2) {
+      if (grid[5][c] > 0) {
+        grid[6][c] = 1;
+        if (!isOrganic && rand() < 0.6) grid[7][c] = 1;
+      }
+    }
+
+    return grid;
+  }
+
+  function generateBossMatrix(seed, isOrganic) {
+    const rows = 12;
+    const grid = Array.from({ length: rows }, () => Array(17).fill(0));
+
+    // Masa central densa
+    for (let r = 2; r <= 9; r++) {
+      for (let c = 5; c <= 11; c++) {
+        grid[r][c] = 1;
+      }
+    }
+    // Ojos / núcleos brillantes
+    grid[4][6] = 2; grid[4][10] = 2; grid[6][8] = 2;
+
+    let s = Math.floor(seed * 77771) + 91;
+    const rand = () => {
+      s = (s * 1664525 + 1013904223) % 4294967296;
+      return s / 4294967296;
+    };
+
+    // Alas o aletas laterales conectadas
+    for (let r = 2; r <= 7; r++) {
+      for (let c = 1; c <= 4; c++) {
+        if (grid[r][c + 1] > 0 && rand() < (isOrganic ? 0.72 : 0.65)) {
+          grid[r][c] = 1;
+          grid[r][16 - c] = 1;
+        }
+      }
+    }
+
+    // Apéndices inferiores
+    for (let c = 3; c <= 13; c += 2) {
+      if (grid[9][c] > 0) {
+        grid[10][c] = 1;
+        if (rand() < 0.7) grid[11][c] = 1;
+      }
+    }
+
+    return grid;
+  }
+
+  // =========================================================================
+  // 2. ESPECIES Y 5 ZONAS VARIADAS
+  // =========================================================================
+  const SPECIES = [
     {
-      id: 'vanguard_mech', name: 'Caza Vanguardia', faction: 'MEC', tag: 'tag-mec',
-      pattern: 'AIM_SHOT', hp: 18, speed: 1,
-      desc: 'Caza ligero con mira láser; dispara ráfagas dirigidas hacia tu posición.',
-      tactic: 'Mantente en movimiento lateral constante.'
+      id: 'inv_sentinel', name: 'Centinela de Bloque', faction: 'MEC', tag: 'tag-mec',
+      pattern: 'AIM_SHOT', hp: 18, seed: 0.14,
+      desc: 'Unidad de formación clásica con cadencia contenida y disparo dirigido.',
+      tactic: 'Desplázate lateralmente tras cada disparo.'
     },
     {
-      id: 'spore_jelly', name: 'Medusa de Esporas', faction: 'ORG', tag: 'tag-org',
-      pattern: 'SPREAD_FAN', hp: 26, speed: 0.9,
-      desc: 'Organismo flotante con tentáculos que libera esporas en abanico triple.',
-      tactic: 'Atraviesa entre los ángulos de sus esporas.'
+      id: 'bio_jelly', name: 'Medusa Esporífera', faction: 'ORG', tag: 'tag-org',
+      pattern: 'SPREAD_FAN', hp: 26, seed: 0.37,
+      desc: 'Criatura orgánica simétrica que suelta esporas en abanico medido.',
+      tactic: 'Busca el hueco central entre sus esporas.'
     },
     {
-      id: 'mantis_dive', name: 'Mantis de Asalto', faction: 'MEC', tag: 'tag-mec',
-      pattern: 'DIVE_STRIKE', hp: 22, speed: 1.3,
-      desc: 'Interceptor agresivo que rompe la formación y cae en picada directa.',
-      tactic: 'Esquiva su caída y elimínalo antes de que regrese.'
+      id: 'mech_raider', name: 'Asaltante de Picada', faction: 'MEC', tag: 'tag-mec',
+      pattern: 'DIVE_STRIKE', hp: 22, seed: 0.61,
+      desc: 'Rompe la formación de forma ocasional para ejecutar una caída controlada.',
+      tactic: 'No te quedes estático en el centro.'
     },
     {
-      id: 'brood_weaver', name: 'Tejedor de Enjambre', faction: 'ORG', tag: 'tag-org',
-      pattern: 'SPIRAL_PULSE', hp: 30, speed: 0.85,
-      desc: 'Criatura simbiótica que alterna disparos en ángulo y pulsos cruzados.',
-      tactic: 'Usa el Cañón Wave para limpiar la fila.'
+      id: 'bio_stalker', name: 'Tejedor de Fosa', faction: 'ORG', tag: 'tag-org',
+      pattern: 'TWIN_VOLLEY', hp: 28, seed: 0.83,
+      desc: 'Organismo de caparazón blando que lanza pares de pulsos espaciados.',
+      tactic: 'Recoge orbes para potenciar tu cadencia.'
     },
     {
-      id: 'aegis_dread', name: 'Acorazado Aegis', faction: 'MEC', tag: 'tag-mec',
-      pattern: 'HEAVY_SALVO', hp: 52, speed: 0.75,
-      desc: 'Unidad blindada con doble cañón y cadencia sostenida.',
-      tactic: 'Concentra fuego de Plasma o Dispersión.'
+      id: 'mech_heavy', name: 'Crucero de Línea', faction: 'MEC', tag: 'tag-mec',
+      pattern: 'AIM_SHOT', hp: 48, seed: 0.92,
+      desc: 'Nave pesada con mayor resistencia y recompensas de orbes más frecuentes.',
+      tactic: 'Usa el Cañón Wave cargado si se acumulan.'
     },
     {
-      id: 'boss_archon', name: 'Jefe Arconte Mecánico', faction: 'JEFE', tag: 'tag-boss',
-      pattern: 'BOSS_CYCLONE', hp: 460, isBoss: true,
-      desc: 'Núcleo acorazado con alas múltiples y cañones rotativos de alta presión.',
-      tactic: 'Destruye sus módulos laterales para abrir su núcleo.'
-    },
-    {
-      id: 'boss_leviathan', name: 'Jefe Leviatán Abisal', faction: 'JEFE', tag: 'tag-boss',
-      pattern: 'BOSS_SWARM', hp: 520, isBoss: true,
-      desc: 'Entidad orgánica colosal con múltiples cabezas y descargas en abanico.',
-      tactic: 'Elimina las cabezas secundarias primero.'
+      id: 'boss_warden', name: 'Jefe Guardián del Sector', faction: 'JEFE', tag: 'tag-boss',
+      pattern: 'BOSS_PATTERN', hp: 440, isBoss: true, seed: 0.29,
+      desc: 'Coloso de formación con patrones rítmicos alternados y ventanas de esquiva.',
+      tactic: 'Observa el ritmo entre ráfagas y ataca en el intervalo.'
     }
   ];
 
-  // =========================================================================
-  // 2. 5 ZONAS CON FONDOS PROCEDURALES REALMENTE DISTINTOS
-  // =========================================================================
   const ZONES = [
     {
-      id: 'NEBULA', name: 'ZONA 1 · NEBULOSA ESTELAR',
-      bgTop: '#030712', bgBot: '#09192e', accent: '#00f0ff',
+      id: 'NEBULA', name: 'ZONA 1 · NEBULOSA',
+      bgTop: '#030712', bgBot: '#09192e',
       pCol: '#f8fafc', sCol: '#00f0ff',
-      mechP: '#f43f5e', mechS: '#fb923c', orgP: '#10b981', orgS: '#a3e635', bulletE: '#ff3b6b'
+      mechP: '#38bdf8', mechS: '#fde047', orgP: '#10b981', orgS: '#a3e635', bulletE: '#ff4d6d'
     },
     {
       id: 'VOLCANO', name: 'ZONA 2 · CAÑÓN DE MAGMA',
-      bgTop: '#160604', bgBot: '#2e0d06', accent: '#ff6b35',
+      bgTop: '#160604', bgBot: '#2e0d06',
       pCol: '#f8fafc', sCol: '#38bdf8',
-      mechP: '#fbbf24', mechS: '#ef4444', orgP: '#e879f9', orgS: '#fb7185', bulletE: '#fde047'
+      mechP: '#fb923c', mechS: '#fef08a', orgP: '#e879f9', orgS: '#fb7185', bulletE: '#ffd166'
     },
     {
       id: 'ABYSS', name: 'ZONA 3 · FOSA ORGÁNICA',
-      bgTop: '#020c0a', bgBot: '#06241d', accent: '#2dd4bf',
+      bgTop: '#020c0a', bgBot: '#06241d',
       pCol: '#f8fafc', sCol: '#22d3ee',
-      mechP: '#ec4899', mechS: '#f472b6', orgP: '#a3e635', orgS: '#2dd4bf', bulletE: '#ff49db'
+      mechP: '#ec4899', mechS: '#f472b6', orgP: '#34d399', orgS: '#a3e635', bulletE: '#ff5c8a'
     },
     {
       id: 'FACTORY', name: 'ZONA 4 · FORJA INDUSTRIAL',
-      bgTop: '#0b0d14', bgBot: '#1b2030', accent: '#f59e0b',
+      bgTop: '#0b0d14', bgBot: '#1b2030',
       pCol: '#f8fafc', sCol: '#34d399',
-      mechP: '#38bdf8', mechS: '#f59e0b', orgP: '#c084fc', orgS: '#a3e635', bulletE: '#ff5555'
+      mechP: '#f59e0b', mechS: '#e2e8f0', orgP: '#c084fc', orgS: '#22d3ee', bulletE: '#ff6b6b'
     },
     {
       id: 'CRISTAL', name: 'ZONA 5 · ABISMO DE CRISTAL',
-      bgTop: '#090414', bgBot: '#1a0b33', accent: '#c084fc',
+      bgTop: '#090414', bgBot: '#1a0b33',
       pCol: '#f8fafc', sCol: '#00f0ff',
-      mechP: '#fb7185', mechS: '#fde047', orgP: '#4ade80', orgS: '#e879f9', bulletE: '#ff2a6d'
+      mechP: '#fb7185', mechS: '#fde047', orgP: '#a78bfa', orgS: '#4ade80', bulletE: '#ff2a6d'
     }
   ];
 
-  let discovered = new Set(JSON.parse(localStorage.getItem('xz_disc_v1') || '["vanguard_mech","spore_jelly"]'));
+  let discovered = new Set(JSON.parse(localStorage.getItem('xo_disc_v1') || '["inv_sentinel","bio_jelly"]'));
   function unlockSpecies(id) {
     if (!discovered.has(id)) {
       discovered.add(id);
-      localStorage.setItem('xz_disc_v1', JSON.stringify([...discovered]));
-      const sp = ENEMY_SPECIES.find(x => x.id === id);
+      localStorage.setItem('xo_disc_v1', JSON.stringify([...discovered]));
+      const sp = SPECIES.find(x => x.id === id);
       if (sp) showToast(`CÓDICE: ${sp.name}`);
     }
   }
@@ -527,7 +524,7 @@
   class SoundEngine {
     constructor() {
       this.ctx = null; this.enabled = true;
-      this.step = 0; this.nextTime = 0; this.tempo = 124;
+      this.step = 0; this.nextTime = 0; this.tempo = 120;
       this.scale = [110, 130.81, 146.83, 164.81, 196.00, 220, 261.63];
     }
     init() {
@@ -544,33 +541,46 @@
       const osc = this.ctx.createOscillator();
       const g = this.ctx.createGain();
       osc.type = w === 'WAVE' ? 'sawtooth' : (w === 'PLASMA' ? 'triangle' : 'square');
-      osc.frequency.setValueAtTime(w === 'WAVE' ? 920 : 750, now);
+      osc.frequency.setValueAtTime(w === 'WAVE' ? 900 : 740, now);
       osc.frequency.exponentialRampToValueAtTime(w === 'WAVE' ? 120 : 185, now + (w === 'WAVE' ? 0.24 : 0.08));
-      g.gain.setValueAtTime(w === 'WAVE' ? 0.14 : 0.045, now);
+      g.gain.setValueAtTime(w === 'WAVE' ? 0.13 : 0.04, now);
       g.gain.exponentialRampToValueAtTime(0.001, now + (w === 'WAVE' ? 0.25 : 0.085));
       osc.connect(g); g.connect(this.ctx.destination);
       osc.start(now); osc.stop(now + (w === 'WAVE' ? 0.26 : 0.09));
     }
+    playOrb() {
+      if (!this.enabled || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(480, now);
+      osc.frequency.exponentialRampToValueAtTime(960, now + 0.14);
+      g.gain.setValueAtTime(0.08, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.connect(g); g.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.16);
+    }
     playExplosion(big = false) {
       if (!this.enabled || !this.ctx) return;
       const now = this.ctx.currentTime;
-      const dur = big ? 0.45 : 0.16;
+      const dur = big ? 0.42 : 0.15;
       const buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * dur), this.ctx.sampleRate);
       const d = buf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       const src = this.ctx.createBufferSource(); src.buffer = buf;
       const flt = this.ctx.createBiquadFilter(); flt.type = 'lowpass';
-      flt.frequency.setValueAtTime(big ? 700 : 1000, now);
+      flt.frequency.setValueAtTime(big ? 680 : 980, now);
       flt.frequency.exponentialRampToValueAtTime(65, now + dur);
       const g = this.ctx.createGain();
-      g.gain.setValueAtTime(big ? 0.18 : 0.08, now);
+      g.gain.setValueAtTime(big ? 0.16 : 0.07, now);
       g.gain.exponentialRampToValueAtTime(0.001, now + dur);
       src.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
       src.start(now);
     }
     updateMusic(isBoss) {
       if (!this.enabled || !this.ctx) return;
-      const target = isBoss ? 144 : 122;
+      const target = isBoss ? 136 : 118;
       this.tempo += (target - this.tempo) * 0.05;
       const stepDur = (60 / this.tempo) / 4;
       while (this.nextTime < this.ctx.currentTime + 0.08) {
@@ -582,9 +592,9 @@
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(freq, this.nextTime);
         flt.type = 'lowpass';
-        flt.frequency.setValueAtTime(isBoss ? 680 : 390, this.nextTime);
+        flt.frequency.setValueAtTime(isBoss ? 600 : 370, this.nextTime);
         flt.frequency.exponentialRampToValueAtTime(135, this.nextTime + 0.13);
-        g.gain.setValueAtTime(0.032, this.nextTime);
+        g.gain.setValueAtTime(0.03, this.nextTime);
         g.gain.exponentialRampToValueAtTime(0.001, this.nextTime + 0.14);
         osc.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
         osc.start(this.nextTime); osc.stop(this.nextTime + 0.15);
@@ -624,9 +634,10 @@
   applyCanvasSize();
 
   // =========================================================================
-  // 5. ESTADO DEL JUEGO (MEJORAS DESBLOQUEABLES)
+  // 5. ESTADO Y PROGRESIÓN GRADUAL POR ORBES
   // =========================================================================
-  const WEAPON_LABELS = { LASER: 'LÁSER BASE', SPREAD: 'DISPERSIÓN', PLASMA: 'PLASMA', NEEDLE: 'AGUJAS' };
+  const WEAPON_ORDER = ['LASER', 'SPREAD', 'PLASMA', 'NEEDLE'];
+  const WEAPON_NAMES = { LASER: 'LÁSER', SPREAD: 'DISPERSIÓN', PLASMA: 'PLASMA', NEEDLE: 'AGUJAS' };
 
   let state = 'MENU';
   let zone = ZONES[0];
@@ -634,15 +645,28 @@
   let score = 0;
   let time = 0;
 
+  // Escalado gradual: empieza en Láser Nv.1 sin Pod ni Torretas
   let activeWeapon = 'LASER';
-  let unlockedWeapons = ['LASER'];
   let weaponLvl = 1;
+  let weaponOrbs = 0; // Cada 3 orbes de arma sube nivel o desbloquea siguiente arma
 
-  // Bloqueados al inicio: se obtienen por mejoras
   let hasPod = false;
   let podLvl = 1;
   let hasTurrets = false;
   let maxTurrets = 0;
+
+  // Director anti-spam de balas enemigas
+  const fireDirector = {
+    cooldown: 0.9,
+    maxActiveBullets: 10,
+    canFire() {
+      const cap = this.maxActiveBullets + Math.min(10, wave * 2);
+      return this.cooldown <= 0 && enemyBullets.length < cap;
+    },
+    registerShot(interval = 0.55) {
+      this.cooldown = Math.max(0.28, interval - wave * 0.02);
+    }
+  };
 
   const player = {
     x: W * 0.5, y: H * 0.78,
@@ -659,92 +683,42 @@
   let bullets = [];
   let enemyBullets = [];
   let enemies = [];
+  let orbs = [];
   let asteroids = [];
   let particles = [];
   let envItems = [];
   let boss = null;
   let formationDir = 1;
   let shake = 0;
+  let orbDropCounter = 0;
 
   // =========================================================================
-  // 6. GENERADOR DE ESCENARIOS (5 ZONAS BIEN DIFERENCIADAS)
+  // 6. ESCENARIOS Y OLEADAS
   // =========================================================================
   function initEnvItems() {
     envItems = [];
     if (zone.id === 'NEBULA') {
-      // Estrellas + anillos/planetas lejanos
-      for (let i = 0; i < 65; i++) {
-        envItems.push({ kind: 'star', x: Math.random() * W, y: Math.random() * H, spd: 35 + Math.random() * 110, sz: Math.random() < 0.25 ? 3 : 2 });
-      }
-      for (let i = 0; i < 2; i++) {
-        envItems.push({ kind: 'planet', x: W * (0.25 + i * 0.5), y: H * (0.2 + i * 0.35), spd: 18, r: 22 + i * 10 });
-      }
+      for (let i = 0; i < 60; i++) envItems.push({ kind: 'star', x: Math.random() * W, y: Math.random() * H, spd: 35 + Math.random() * 105, sz: 2 });
     } else if (zone.id === 'VOLCANO') {
-      // Brasas ascendentes + rocas laterales
-      for (let i = 0; i < 45; i++) {
-        envItems.push({ kind: 'ember', x: Math.random() * W, y: Math.random() * H, spd: -(55 + Math.random() * 95), sz: 2 + Math.floor(Math.random() * 2) });
-      }
+      for (let i = 0; i < 40; i++) envItems.push({ kind: 'ember', x: Math.random() * W, y: Math.random() * H, spd: -(50 + Math.random() * 85), sz: 3 });
     } else if (zone.id === 'ABYSS') {
-      // Filamentos / burbujas bioluminiscentes
-      for (let i = 0; i < 36; i++) {
-        envItems.push({ kind: 'bio', x: Math.random() * W, y: Math.random() * H, spd: 40 + Math.random() * 70, r: 3 + Math.floor(Math.random() * 4), ph: Math.random() * 6 });
-      }
+      for (let i = 0; i < 30; i++) envItems.push({ kind: 'bio', x: Math.random() * W, y: Math.random() * H, spd: 40 + Math.random() * 65, r: 4, ph: Math.random() * 6 });
     } else if (zone.id === 'FACTORY') {
-      // Vigas transversales y balizas
-      for (let i = 0; i < 8; i++) {
-        envItems.push({ kind: 'girder', x: 0, y: (H / 8) * i, spd: 75 });
-      }
-    } else if (zone.id === 'CRISTAL') {
-      // Fragmentos cristalinos flotantes
-      for (let i = 0; i < 34; i++) {
-        envItems.push({ kind: 'shard', x: Math.random() * W, y: Math.random() * H, spd: 50 + Math.random() * 85, sz: 4 + Math.floor(Math.random() * 3) });
-      }
+      for (let i = 0; i < 7; i++) envItems.push({ kind: 'girder', x: 0, y: (H / 7) * i, spd: 70 });
+    } else {
+      for (let i = 0; i < 32; i++) envItems.push({ kind: 'shard', x: Math.random() * W, y: Math.random() * H, spd: 48 + Math.random() * 80, sz: 4 });
     }
   }
 
   function refreshAsteroids() {
     if (asteroids.length < 2 || wave % 3 === 1) {
       asteroids = [];
-      const count = 3;
-      const step = W / (count + 1);
-      for (let i = 0; i < count; i++) {
-        asteroids.push({
-          x: step * (i + 1) + (Math.random() - 0.5) * 20,
-          y: H * 0.58,
-          r: 20,
-          hp: 40 + wave * 5
-        });
+      const n = 3;
+      const step = W / (n + 1);
+      for (let i = 0; i < n; i++) {
+        asteroids.push({ x: step * (i + 1), y: H * 0.6, r: 20, hp: 40 + wave * 4 });
       }
     }
-  }
-
-  // =========================================================================
-  // 7. ENSAMBLAJE DE ENEMIGOS Y JEFES CON PATRONES DE ATAQUE
-  // =========================================================================
-  function createEnemy(spec, x, y, targetY, idx) {
-    const isOrg = spec.faction === 'ORG';
-    const headIdx = (isOrg ? 3 : 0) + (idx % 3);
-    const wingIdx = (isOrg ? 3 : 0) + ((idx + 1) % 3);
-    const legIdx = (idx + wave) % LEG_VARIANTS.length;
-    const hp = Math.round(spec.hp * (1 + (wave - 1) * 0.16));
-
-    return {
-      id: spec.id,
-      name: spec.name,
-      faction: spec.faction,
-      isOrganic: isOrg,
-      pattern: spec.pattern,
-      head: HEAD_VARIANTS[headIdx],
-      wing: WING_VARIANTS[wingIdx],
-      leg: LEG_VARIANTS[legIdx],
-      x, y, targetY,
-      r: spec.id === 'aegis_dread' ? 18 : 13,
-      hp, maxHp: hp,
-      phase: Math.random() * Math.PI * 2,
-      fireTimer: 1.0 + Math.random() * 1.8,
-      diving: false,
-      vx: 0, vy: 0
-    };
   }
 
   function spawnWave() {
@@ -758,57 +732,122 @@
       return;
     }
 
-    const regularPool = ENEMY_SPECIES.filter(s => !s.isBoss);
+    const pool = SPECIES.filter(s => !s.isBoss);
     const rows = Math.min(4, 2 + Math.floor(wave / 2));
-    const cols = Math.min(7, 4 + Math.floor(wave / 2));
-    const padX = 44;
+    const cols = Math.min(7, 5 + Math.floor(wave / 3));
+    const padX = 46;
     const gapX = cols > 1 ? (W - padX * 2) / (cols - 1) : 0;
 
     for (let r = 0; r < rows; r++) {
-      const spec = regularPool[(r * 2 + wave + Math.floor(Math.random() * 2)) % regularPool.length];
+      const spec = pool[(r + wave) % pool.length];
       unlockSpecies(spec.id);
+      const isOrg = spec.faction === 'ORG';
+      const matrix = generateInvaderMatrix(spec.seed + r * 0.07, isOrg);
+      const hp = Math.round(spec.hp * (1 + (wave - 1) * 0.14));
 
       for (let c = 0; c < cols; c++) {
         const ex = cols === 1 ? W * 0.5 : padX + c * gapX;
         const ey = -34 - r * 44;
-        enemies.push(createEnemy(spec, ex, ey, 88 + r * 46, r + c));
+        enemies.push({
+          id: spec.id,
+          isOrganic: isOrg,
+          pattern: spec.pattern,
+          matrix,
+          x: ex, y: ey, targetY: 88 + r * 46,
+          r: spec.id === 'mech_heavy' ? 18 : 14,
+          hp, maxHp: hp,
+          phase: Math.random() * Math.PI * 2,
+          fireTimer: 1.4 + Math.random() * 2.4,
+          diving: false,
+          vx: 0, vy: 0
+        });
       }
     }
     updateHUD();
   }
 
   function spawnBoss() {
-    const isLeviathan = (Math.floor(wave / 4) % 2 === 0);
-    const spec = ENEMY_SPECIES.find(s => s.id === (isLeviathan ? 'boss_leviathan' : 'boss_archon'));
+    const spec = SPECIES.find(s => s.isBoss);
     unlockSpecies(spec.id);
-
-    const hp = Math.round(spec.hp * (1 + (wave - 1) * 0.22));
-    const modules = [];
-    const modCount = isLeviathan ? 6 : 4;
-    for (let i = 0; i < modCount; i++) {
-      const side = i % 2 === 0 ? -1 : 1;
-      const tier = Math.floor(i / 2) + 1;
-      modules.push({
-        ox: side * (26 + tier * 18),
-        oy: (i % 2 === 0 ? -12 : 14),
-        hp: 75 + wave * 18,
-        maxHp: 75 + wave * 18,
-        timer: 0.9 + i * 0.25
-      });
-    }
-
+    const isOrg = wave % 8 === 0;
+    const hp = Math.round(spec.hp * (1 + (wave - 1) * 0.18));
     boss = {
       id: spec.id,
-      pattern: spec.pattern,
-      isOrganic: isLeviathan,
-      x: W * 0.5, y: -95, targetY: 124,
-      r: 34, hp, maxHp: hp,
+      isOrganic: isOrg,
+      matrix: generateBossMatrix(spec.seed + wave * 0.13, isOrg),
+      x: W * 0.5, y: -90, targetY: 124,
+      r: 36, hp, maxHp: hp,
       phase: 0,
-      mainTimer: 1.1,
-      spiralAngle: 0,
-      modules
+      attackTimer: 1.5,
+      burstStep: 0
     };
-    showToast(`¡JEFE: ${spec.name}!`);
+    showToast(`JEFE: ${spec.name}`);
+  }
+
+  // =========================================================================
+  // 7. ORBES DE MEJORA ORGÁNICOS
+  // =========================================================================
+  function maybeDropOrb(x, y, bonus = false) {
+    orbDropCounter++;
+    if (!bonus && orbDropCounter % 4 !== 0) return;
+
+    // Elige tipo de orbe de forma equilibrada
+    let type = 'WEAPON';
+    if (!hasPod && orbDropCounter % 8 === 0) type = 'POD';
+    else if (!hasTurrets && orbDropCounter % 12 === 0) type = 'TURRET';
+    else if (player.hp < player.maxHp * 0.65 && Math.random() < 0.35) type = 'HEAL';
+
+    orbs.push({ x, y, vy: 85, r: 10, type, phase: 0 });
+  }
+
+  function collectOrb(orb) {
+    audio.playOrb();
+    if (orb.type === 'WEAPON') {
+      weaponOrbs++;
+      weaponLvl++;
+      // Cada 3 orbes de arma avanza de tipo de arma gradualmente
+      if (weaponOrbs % 3 === 0) {
+        const idx = WEAPON_ORDER.indexOf(activeWeapon);
+        const next = WEAPON_ORDER[(idx + 1) % WEAPON_ORDER.length];
+        activeWeapon = next;
+        showToast(`NUEVA ARMA: ${WEAPON_NAMES[next]}`);
+      } else {
+        showToast(`ARMA NV.${weaponLvl}`);
+      }
+    } else if (orb.type === 'POD') {
+      if (!hasPod) {
+        hasPod = true;
+        pod.state = 'ATTACHED';
+        refreshGearUI();
+        showToast('FORCE POD DESBLOQUEADO');
+      } else {
+        podLvl++;
+        showToast(`FORCE POD NV.${podLvl}`);
+      }
+    } else if (orb.type === 'TURRET') {
+      if (!hasTurrets) {
+        hasTurrets = true;
+        maxTurrets = 2;
+        refreshGearUI();
+        showToast('TORRETAS DESBLOQUEADAS');
+      } else {
+        maxTurrets = Math.min(4, maxTurrets + 1);
+        showToast(`MÁX. TORRETAS: ${maxTurrets}`);
+      }
+    } else if (orb.type === 'HEAL') {
+      player.hp = Math.min(player.maxHp, player.hp + 25);
+      showToast('ESCUDO +25');
+    }
+    updateHUD();
+  }
+
+  function refreshGearUI() {
+    const bPod = document.getElementById('btn-pod');
+    const bTur = document.getElementById('btn-turret');
+    bPod.classList.toggle('locked-btn', !hasPod);
+    bPod.innerHTML = hasPod ? 'POD<span class="sub">LANZAR</span>' : 'POD<span class="sub">ORBE</span>';
+    bTur.classList.toggle('locked-btn', !hasTurrets);
+    bTur.innerHTML = hasTurrets ? 'TORRE<span class="sub">DESPLEGAR</span>' : 'TORRE<span class="sub">ORBE</span>';
   }
 
   // =========================================================================
@@ -846,22 +885,16 @@
   function togglePod() {
     audio.init();
     if (state !== 'PLAYING' || !hasPod) return;
-    if (pod.state === 'ATTACHED') {
-      pod.state = 'DEPLOYED';
-      pod.vy = -380;
-    } else if (pod.state === 'DEPLOYED') {
-      pod.state = 'RETURNING';
-    } else {
-      pod.state = 'DEPLOYED';
-      pod.vy = -240;
-    }
+    if (pod.state === 'ATTACHED') { pod.state = 'DEPLOYED'; pod.vy = -360; }
+    else if (pod.state === 'DEPLOYED') { pod.state = 'RETURNING'; }
+    else { pod.state = 'DEPLOYED'; pod.vy = -240; }
   }
 
   function deployTurret() {
     audio.init();
     if (state !== 'PLAYING' || !hasTurrets || maxTurrets <= 0) return;
     if (turrets.length >= maxTurrets) turrets.shift();
-    turrets.push({ x: player.x, y: player.y - 18, life: 15.0, fireTimer: 0.45 });
+    turrets.push({ x: player.x, y: player.y - 18, life: 15.0, fireTimer: 0.5 });
   }
 
   function releaseWave() {
@@ -871,8 +904,8 @@
       shake = 5 + p * 4;
       bullets.push({
         x: player.x, y: player.y - 20, vx: 0, vy: -820,
-        w: 14 + p * 24, h: 36 + p * 28,
-        dmg: Math.round((36 + p * 95) * (1 + (weaponLvl - 1) * 0.2)),
+        w: 14 + p * 22, h: 36 + p * 26,
+        dmg: Math.round((34 + p * 90) * (1 + (weaponLvl - 1) * 0.14)),
         pierce: p > 0.7 ? 5 : 2, isWave: true
       });
     }
@@ -906,27 +939,27 @@
   });
 
   // =========================================================================
-  // 9. SIMULACIÓN Y PATRONES DE ATAQUE
+  // 9. SIMULACIÓN CON ANTI-SPAM DE PROYECTILES
   // =========================================================================
   function firePlayerShot() {
-    const mult = 1 + (weaponLvl - 1) * 0.22;
+    const mult = 1 + (weaponLvl - 1) * 0.14;
     audio.playShoot(activeWeapon);
 
     if (activeWeapon === 'SPREAD') {
-      for (const a of [-0.24, -0.11, 0, 0.11, 0.24]) {
+      for (const a of [-0.22, -0.1, 0, 0.1, 0.22]) {
         bullets.push({ x: player.x, y: player.y - 16, vx: Math.sin(a) * 680, vy: -Math.cos(a) * 680, w: 4, h: 12, dmg: Math.round(7.5 * mult), pierce: 1, color: '#38bdf8' });
       }
     } else if (activeWeapon === 'PLASMA') {
-      bullets.push({ x: player.x, y: player.y - 18, vx: 0, vy: -740, w: 10, h: 18, dmg: Math.round(20 * mult), pierce: 2, color: '#34d399' });
+      bullets.push({ x: player.x, y: player.y - 18, vx: 0, vy: -740, w: 9, h: 18, dmg: Math.round(18 * mult), pierce: 2, color: '#34d399' });
     } else if (activeWeapon === 'NEEDLE') {
-      bullets.push({ x: player.x - 7, y: player.y - 14, vx: 0, vy: -860, w: 3, h: 16, dmg: Math.round(9.5 * mult), pierce: 1, color: '#f472b6' });
-      bullets.push({ x: player.x + 7, y: player.y - 14, vx: 0, vy: -860, w: 3, h: 16, dmg: Math.round(9.5 * mult), pierce: 1, color: '#f472b6' });
+      bullets.push({ x: player.x - 7, y: player.y - 14, vx: 0, vy: -860, w: 3, h: 16, dmg: Math.round(9 * mult), pierce: 1, color: '#f472b6' });
+      bullets.push({ x: player.x + 7, y: player.y - 14, vx: 0, vy: -860, w: 3, h: 16, dmg: Math.round(9 * mult), pierce: 1, color: '#f472b6' });
     } else {
       bullets.push({ x: player.x, y: player.y - 16, vx: 0, vy: -760, w: 4, h: 14, dmg: Math.round(12 * mult), pierce: 1, color: '#ffd166' });
     }
 
     if (hasPod) {
-      const pDmg = Math.round(7 * (1 + (podLvl - 1) * 0.25));
+      const pDmg = Math.round(7 * (1 + (podLvl - 1) * 0.2));
       if (pod.state === 'ATTACHED') {
         bullets.push({ x: pod.x - 10, y: pod.y - 6, vx: -30, vy: -720, w: 3, h: 10, dmg: pDmg, color: zone.sCol });
         bullets.push({ x: pod.x + 10, y: pod.y - 6, vx: 30, vy: -720, w: 3, h: 10, dmg: pDmg, color: zone.sCol });
@@ -936,37 +969,40 @@
     }
   }
 
-  function executeEnemyPattern(en) {
-    const sp = 200 + wave * 10;
+  function fireControlledEnemy(en) {
+    if (!fireDirector.canFire()) return;
+    const sp = 185 + wave * 7;
+
     if (en.pattern === 'AIM_SHOT') {
       const ang = Math.atan2(player.y - en.y, player.x - en.x);
-      enemyBullets.push({ x: en.x, y: en.y + 8, vx: Math.cos(ang) * sp * 1.1, vy: Math.sin(ang) * sp * 1.1, r: 4, org: false });
+      enemyBullets.push({ x: en.x, y: en.y + 10, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: 4, org: false });
+      fireDirector.registerShot(0.65);
     } else if (en.pattern === 'SPREAD_FAN') {
-      for (const a of [-0.28, 0, 0.28]) {
+      for (const a of [-0.24, 0, 0.24]) {
         const rad = Math.PI * 0.5 + a;
-        enemyBullets.push({ x: en.x, y: en.y + 8, vx: Math.cos(rad) * sp, vy: Math.sin(rad) * sp, r: 4, org: true });
+        enemyBullets.push({ x: en.x, y: en.y + 10, vx: Math.cos(rad) * sp * 0.92, vy: Math.sin(rad) * sp * 0.92, r: 4, org: true });
       }
-    } else if (en.pattern === 'SPIRAL_PULSE') {
-      for (const a of [-0.45, 0.45]) {
-        const rad = Math.PI * 0.5 + a;
-        enemyBullets.push({ x: en.x, y: en.y + 8, vx: Math.cos(rad) * sp * 0.95, vy: Math.sin(rad) * sp * 0.95, r: 4, org: true });
-      }
-    } else if (en.pattern === 'HEAVY_SALVO') {
-      enemyBullets.push({ x: en.x - 7, y: en.y + 8, vx: 0, vy: sp * 1.15, r: 4.5, org: false });
-      enemyBullets.push({ x: en.x + 7, y: en.y + 8, vx: 0, vy: sp * 1.15, r: 4.5, org: false });
-    } else if (en.pattern === 'DIVE_STRIKE' && !en.diving && Math.random() < 0.45) {
+      fireDirector.registerShot(0.85);
+    } else if (en.pattern === 'TWIN_VOLLEY') {
+      enemyBullets.push({ x: en.x - 6, y: en.y + 10, vx: 0, vy: sp, r: 3.5, org: true });
+      enemyBullets.push({ x: en.x + 6, y: en.y + 10, vx: 0, vy: sp, r: 3.5, org: true });
+      fireDirector.registerShot(0.75);
+    } else if (en.pattern === 'DIVE_STRIKE' && !en.diving && Math.random() < 0.35) {
       en.diving = true;
       const ang = Math.atan2(player.y - en.y, player.x - en.x);
-      en.vx = Math.cos(ang) * (sp * 1.15);
-      en.vy = Math.sin(ang) * (sp * 1.15);
+      en.vx = Math.cos(ang) * (sp * 1.1);
+      en.vy = Math.sin(ang) * (sp * 1.1);
+      fireDirector.registerShot(0.5);
     } else {
-      enemyBullets.push({ x: en.x, y: en.y + 8, vx: 0, vy: sp, r: 3.5, org: en.isOrganic });
+      enemyBullets.push({ x: en.x, y: en.y + 10, vx: 0, vy: sp, r: 3.5, org: en.isOrganic });
+      fireDirector.registerShot(0.6);
     }
   }
 
   function update(dt) {
     if (state !== 'PLAYING') return;
     time += dt;
+    fireDirector.cooldown = Math.max(0, fireDirector.cooldown - dt);
     audio.updateMusic(Boolean(boss));
 
     if (shake > 0) shake = Math.max(0, shake - dt * 26);
@@ -1009,21 +1045,32 @@
 
     for (let t = turrets.length - 1; t >= 0; t--) {
       const tr = turrets[t];
-      tr.life -= dt;
-      tr.fireTimer -= dt;
+      tr.life -= dt; tr.fireTimer -= dt;
       if (tr.fireTimer <= 0) {
-        tr.fireTimer = 0.52;
+        tr.fireTimer = 0.55;
         bullets.push({ x: tr.x, y: tr.y - 10, vx: 0, vy: -680, w: 3, h: 10, dmg: 8, color: '#ffd166' });
       }
       if (tr.life <= 0) turrets.splice(t, 1);
     }
 
-    // Fondo de zona
     for (const it of envItems) {
       it.y += it.spd * dt;
       if (it.kind === 'bio') it.ph += dt * 3;
       if (it.spd > 0 && it.y > H + 20) { it.y = -20; it.x = Math.random() * W; }
       if (it.spd < 0 && it.y < -20) { it.y = H + 20; it.x = Math.random() * W; }
+    }
+
+    // Orbes recogibles
+    for (let o = orbs.length - 1; o >= 0; o--) {
+      const orb = orbs[o];
+      orb.y += orb.vy * dt;
+      orb.phase += dt * 5;
+      if (Math.hypot(orb.x - player.x, orb.y - player.y) < orb.r + player.r + 8) {
+        collectOrb(orb);
+        orbs.splice(o, 1);
+        continue;
+      }
+      if (orb.y > H + 24) orbs.splice(o, 1);
     }
 
     // Balas jugador
@@ -1051,8 +1098,9 @@
           spawnParticles(b.x, b.y, en.isOrganic ? zone.orgP : zone.mechP, 4);
           if (en.hp <= 0) {
             audio.playExplosion(false);
-            score += en.id === 'aegis_dread' ? 240 : 120;
+            score += en.id === 'mech_heavy' ? 220 : 120;
             spawnParticles(en.x, en.y, en.isOrganic ? zone.orgP : zone.mechP, 12);
+            maybeDropOrb(en.x, en.y, en.id === 'mech_heavy');
             enemies.splice(e, 1);
           }
           if (b.pierce > 1) b.pierce--;
@@ -1061,64 +1109,51 @@
       }
       if (hit) continue;
 
-      if (boss) {
-        let hitB = false;
-        for (let m = boss.modules.length - 1; m >= 0; m--) {
-          const md = boss.modules[m];
-          if (Math.hypot(b.x - (boss.x + md.ox), b.y - (boss.y + md.oy)) < 15) {
-            md.hp -= b.dmg;
-            spawnParticles(b.x, b.y, zone.mechS, 3);
-            if (md.hp <= 0) { score += 400; spawnParticles(boss.x + md.ox, boss.y + md.oy, '#ffd166', 14); boss.modules.splice(m, 1); }
-            hitB = true; break;
-          }
-        }
-        if (!hitB && Math.hypot(b.x - boss.x, b.y - boss.y) < boss.r + (b.w || 4) * 0.5) {
-          const mult = boss.modules.length > 0 ? 0.5 : 1.0;
-          boss.hp -= b.dmg * mult;
-          spawnParticles(b.x, b.y, boss.isOrganic ? zone.orgP : zone.mechP, 4);
-          hitB = true;
-        }
-        if (hitB) {
-          if (b.pierce > 1) b.pierce--;
-          else bullets.splice(i, 1);
-          if (boss.hp <= 0) {
-            audio.playExplosion(true);
-            shake = 18;
-            score += 2500 * wave;
-            spawnParticles(boss.x, boss.y, zone.orgP, 35);
-            spawnParticles(boss.x, boss.y, zone.mechP, 35);
-            boss = null;
-            onWaveCleared();
-          }
+      if (boss && Math.hypot(b.x - boss.x, b.y - boss.y) < boss.r + (b.w || 4) * 0.5) {
+        boss.hp -= b.dmg;
+        spawnParticles(b.x, b.y, boss.isOrganic ? zone.orgP : zone.mechP, 4);
+        if (b.pierce > 1) b.pierce--;
+        else bullets.splice(i, 1);
+
+        if (boss.hp <= 0) {
+          audio.playExplosion(true);
+          shake = 16;
+          score += 2200 * wave;
+          spawnParticles(boss.x, boss.y, zone.orgP, 32);
+          spawnParticles(boss.x, boss.y, zone.mechP, 32);
+          maybeDropOrb(boss.x - 18, boss.y, true);
+          maybeDropOrb(boss.x + 18, boss.y, true);
+          boss = null;
+          onWaveCleared();
         }
       }
     }
 
-    // Enemigos
+    // Enemigos en formación
     let edge = false;
-    const fSpd = (36 + wave * 4) * formationDir;
+    const fSpd = (34 + wave * 3) * formationDir;
     for (const en of enemies) {
       en.phase += dt * 4;
       if (!en.diving) {
-        if (en.y < en.targetY) en.y += 120 * dt;
+        if (en.y < en.targetY) en.y += 115 * dt;
         else {
           en.x += fSpd * dt;
-          if (en.x < 28 || en.x > W - 28) edge = true;
+          if (en.x < 30 || en.x > W - 30) edge = true;
         }
       } else {
         en.x += en.vx * dt;
         en.y += en.vy * dt;
         if (en.y > H + 30 || en.x < -30 || en.x > W + 30) {
           en.y = -24;
-          en.x = Math.max(36, Math.min(W - 36, Math.random() * W));
+          en.x = Math.max(40, Math.min(W - 40, Math.random() * W));
           en.diving = false;
         }
       }
 
-      en.fireTimer -= dt * (0.85 + wave * 0.08);
-      if (en.fireTimer <= 0 && en.y > 40 && en.y < H * 0.7) {
-        en.fireTimer = 1.9 + Math.random() * 1.8;
-        executeEnemyPattern(en);
+      en.fireTimer -= dt;
+      if (en.fireTimer <= 0 && en.y > 40 && en.y < H * 0.68) {
+        en.fireTimer = 2.4 + Math.random() * 2.4;
+        fireControlledEnemy(en);
       }
 
       if (hasPod && Math.hypot(en.x - pod.x, en.y - pod.y) < en.r + pod.r + 2) {
@@ -1137,43 +1172,31 @@
     }
     if (edge) {
       formationDir *= -1;
-      for (const en of enemies) if (!en.diving) en.targetY = Math.min(H * 0.46, en.targetY + 12);
+      for (const en of enemies) if (!en.diving) en.targetY = Math.min(H * 0.45, en.targetY + 12);
     }
 
-    // Jefe con ataques exigentes
+    // Jefe con ataques rítmicos claros
     if (boss) {
-      boss.phase += dt * 1.55;
-      if (boss.y < boss.targetY) boss.y += 70 * dt;
-      else boss.x = W * 0.5 + Math.sin(boss.phase) * (W * 0.28);
+      boss.phase += dt * 1.4;
+      if (boss.y < boss.targetY) boss.y += 65 * dt;
+      else boss.x = W * 0.5 + Math.sin(boss.phase) * (W * 0.25);
 
-      boss.mainTimer -= dt * (0.95 + wave * 0.07);
-      if (boss.mainTimer <= 0) {
-        boss.mainTimer = 1.15;
-        if (boss.pattern === 'BOSS_CYCLONE') {
-          boss.spiralAngle += 0.65;
-          for (let k = 0; k < 4; k++) {
-            const a = boss.spiralAngle + (k * Math.PI * 0.5);
-            enemyBullets.push({ x: boss.x, y: boss.y + 16, vx: Math.cos(a) * 215, vy: Math.sin(a) * 215, r: 4.5, org: false });
+      boss.attackTimer -= dt;
+      if (boss.attackTimer <= 0 && fireDirector.canFire()) {
+        boss.burstStep = (boss.burstStep + 1) % 3;
+        boss.attackTimer = boss.burstStep === 2 ? 1.85 : 1.1; // pausa clara cada 3 ráfagas
+        const sp = 195 + wave * 8;
+        if (boss.burstStep === 0) {
+          for (const a of [-0.3, -0.15, 0, 0.15, 0.3]) {
+            const rad = Math.PI * 0.5 + a;
+            enemyBullets.push({ x: boss.x, y: boss.y + 20, vx: Math.cos(rad) * sp, vy: Math.sin(rad) * sp, r: 4.5, org: boss.isOrganic });
           }
         } else {
-          // Abanico amplio + tiro dirigido
-          for (let s = -3; s <= 3; s++) {
-            const a = Math.PI * 0.5 + s * 0.18;
-            enemyBullets.push({ x: boss.x, y: boss.y + 18, vx: Math.cos(a) * 230, vy: Math.sin(a) * 230, r: 4.5, org: true });
-          }
           const aim = Math.atan2(player.y - boss.y, player.x - boss.x);
-          enemyBullets.push({ x: boss.x, y: boss.y + 18, vx: Math.cos(aim) * 270, vy: Math.sin(aim) * 270, r: 5, org: true });
+          enemyBullets.push({ x: boss.x - 12, y: boss.y + 18, vx: Math.cos(aim) * sp * 1.1, vy: Math.sin(aim) * sp * 1.1, r: 4, org: boss.isOrganic });
+          enemyBullets.push({ x: boss.x + 12, y: boss.y + 18, vx: Math.cos(aim) * sp * 1.1, vy: Math.sin(aim) * sp * 1.1, r: 4, org: boss.isOrganic });
         }
-      }
-
-      for (const md of boss.modules) {
-        md.timer -= dt * (0.9 + wave * 0.06);
-        if (md.timer <= 0) {
-          md.timer = 1.55;
-          const mx = boss.x + md.ox, my = boss.y + md.oy;
-          const ang = Math.atan2(player.y - my, player.x - mx);
-          enemyBullets.push({ x: mx, y: my, vx: Math.cos(ang) * 245, vy: Math.sin(ang) * 245, r: 4, org: boss.isOrganic });
-        }
+        fireDirector.registerShot(0.75);
       }
     }
 
@@ -1218,157 +1241,16 @@
 
   function onWaveCleared() {
     wave++;
-    if (wave % 2 === 1) {
-      // Cambia aleatoriamente a una de las 5 zonas
+    // Cambia de zona cada 3 oleadas para dar respiro y continuidad
+    if (wave % 3 === 1) {
       const candidates = ZONES.filter(z => z.id !== zone.id);
       zone = candidates[Math.floor(Math.random() * candidates.length)];
       initEnvItems();
-    }
-    openUpgradeFade();
-  }
-
-  // =========================================================================
-  // 10. MEJORAS CON MINIATURA DEMOSTRATIVA EN CANVAS
-  // =========================================================================
-  function drawUpgradeDemo(cv, kind) {
-    const g = cv.getContext('2d');
-    g.imageSmoothingEnabled = false;
-    g.fillStyle = '#050811';
-    g.fillRect(0, 0, cv.width, cv.height);
-
-    g.fillStyle = '#f8fafc';
-    g.fillRect(22, 34, 14, 10);
-
-    if (kind === 'SPREAD') {
-      g.fillStyle = '#38bdf8';
-      for (const dy of [-12, -6, 0, 6, 12]) {
-        g.fillRect(42, 38 + dy * 0.5, 10 + Math.abs(dy) * 0.4, 3);
-      }
-    } else if (kind === 'PLASMA') {
-      g.fillStyle = '#34d399';
-      g.fillRect(44, 33, 24, 12);
-    } else if (kind === 'NEEDLE') {
-      g.fillStyle = '#f472b6';
-      g.fillRect(42, 31, 22, 3);
-      g.fillRect(42, 43, 22, 3);
-    } else if (kind === 'POD') {
-      g.fillStyle = '#00f0ff';
-      g.fillRect(48, 22, 12, 12);
-      g.fillStyle = '#ffd166';
-      g.fillRect(64, 26, 14, 4);
-    } else if (kind === 'TURRET') {
-      g.fillStyle = '#ffd166';
-      g.fillRect(46, 20, 12, 10);
-      g.fillStyle = '#38bdf8';
-      g.fillRect(62, 23, 14, 4);
+      showToast(zone.name);
     } else {
-      g.fillStyle = '#ffd166';
-      g.fillRect(42, 36, 28, 6);
+      showToast(`OLEADA ${wave}`);
     }
-  }
-
-  function openUpgradeFade() {
-    state = 'UPGRADE';
-    const grid = document.getElementById('upgrade-grid');
-    grid.innerHTML = '';
-
-    const pool = [];
-    const newWeapons = ['SPREAD', 'PLASMA', 'NEEDLE'].filter(w => !unlockedWeapons.includes(w));
-    if (newWeapons.length > 0) {
-      const nw = newWeapons[0];
-      pool.push({
-        demo: nw,
-        title: `ARMA: ${WEAPON_LABELS[nw]}`,
-        desc: nw === 'SPREAD' ? 'Disparo múltiple en abanico.' : (nw === 'PLASMA' ? 'Núcleo perforante de alto impacto.' : 'Doble ráfaga rápida.'),
-        fn: () => { unlockedWeapons.push(nw); activeWeapon = nw; }
-      });
-    } else {
-      const alt = ['LASER', 'SPREAD', 'PLASMA', 'NEEDLE'][( ['LASER', 'SPREAD', 'PLASMA', 'NEEDLE'].indexOf(activeWeapon) + 1 ) % 4];
-      pool.push({
-        demo: alt,
-        title: `EQUIPAR ${WEAPON_LABELS[alt]}`,
-        desc: `Cambia y permanece en ${WEAPON_LABELS[alt]}.`,
-        fn: () => { activeWeapon = alt; }
-      });
-    }
-
-    if (!hasPod) {
-      pool.push({
-        demo: 'POD',
-        title: 'DESBLOQUEAR FORCE POD',
-        desc: 'Satélite que bloquea balas enemigas y dispara contigo.',
-        fn: () => { hasPod = true; pod.state = 'ATTACHED'; }
-      });
-    } else {
-      pool.push({
-        demo: 'POD',
-        title: `MEJORAR FORCE POD (NV.${podLvl + 1})`,
-        desc: 'Aumenta el daño del satélite.',
-        fn: () => { podLvl++; }
-      });
-    }
-
-    if (!hasTurrets) {
-      pool.push({
-        demo: 'TURRET',
-        title: 'DESBLOQUEAR TORRETAS',
-        desc: 'Despliega torretas automáticas de apoyo.',
-        fn: () => { hasTurrets = true; maxTurrets = 2; }
-      });
-    } else if (maxTurrets < 4) {
-      pool.push({
-        demo: 'TURRET',
-        title: `MÁS TORRETAS (${maxTurrets + 1})`,
-        desc: 'Permite desplegar una torreta adicional.',
-        fn: () => { maxTurrets++; }
-      });
-    }
-
-    pool.push({
-      demo: 'UP',
-      title: `POTENCIA DE ARMA (NV.${weaponLvl + 1})`,
-      desc: 'Incrementa el daño del arma equipada.',
-      fn: () => { weaponLvl++; }
-    });
-
-    pool.slice(0, 3).forEach(item => {
-      const card = document.createElement('div');
-      card.className = 'up-card';
-      const cv = document.createElement('canvas');
-      cv.width = 110; cv.height = 54;
-      cv.className = 'up-demo';
-      drawUpgradeDemo(cv, item.demo);
-
-      const t = document.createElement('strong');
-      t.style.cssText = 'color:var(--accent); font-size:12px;';
-      t.textContent = item.title;
-
-      const d = document.createElement('span');
-      d.style.cssText = 'font-size:11px; color:var(--muted); line-height:1.35;';
-      d.textContent = item.desc;
-
-      card.append(cv, t, d);
-      card.addEventListener('click', () => {
-        item.fn();
-        refreshGearUI();
-        document.getElementById('upgrade-screen').classList.add('fade-hidden');
-        state = 'PLAYING';
-        spawnWave();
-        updateHUD();
-      });
-      grid.appendChild(card);
-    });
-
-    document.getElementById('upgrade-screen').classList.remove('fade-hidden');
-  }
-
-  function refreshGearUI() {
-    const bPod = document.getElementById('btn-pod');
-    const bTur = document.getElementById('btn-turret');
-    bPod.classList.toggle('locked-btn', !hasPod);
-    bPod.innerHTML = hasPod ? 'POD<span class="sub">LANZAR</span>' : 'POD<span class="sub">BLOQUEADO</span>';
-    bTur.classList.toggle('locked-btn', !hasTurrets);
-    bTur.innerHTML = hasTurrets ? 'TORRE<span class="sub">DESPLEGAR</span>' : 'TORRE<span class="sub">BLOQUEADO</span>';
+    spawnWave();
   }
 
   function damagePlayer(amt) {
@@ -1384,99 +1266,35 @@
       document.getElementById('touch-ui').classList.add('fade-hidden');
       document.getElementById('gameover-screen').classList.remove('fade-hidden');
       document.getElementById('go-stats').textContent =
-        `Puntuación: ${score.toLocaleString()} · Oleada: ${wave} · Códice: ${discovered.size}/${ENEMY_SPECIES.length}`;
+        `Puntuación: ${score.toLocaleString()} · Oleada: ${wave} · Códice: ${discovered.size}/${SPECIES.length}`;
     }
   }
 
   function spawnParticles(x, y, col, n) {
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2;
-      const sp = 45 + Math.random() * 170;
+      const sp = 45 + Math.random() * 165;
       particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.22 + Math.random() * 0.28, maxLife: 0.5, color: col, size: 3 });
     }
   }
 
   // =========================================================================
-  // 11. RENDERIZADO DE ZONAS, ENEMIGOS MODULARES Y JEFES
+  // 10. RENDERIZADO DE MATRICES INVADERS COHESIVAS Y ORBES
   // =========================================================================
-  function drawMatrixPart(c, mat, ox, oy, px, col) {
-    c.fillStyle = col;
-    for (let r = 0; r < mat.length; r++) {
-      for (let colIdx = 0; colIdx < mat[r].length; colIdx++) {
-        if (mat[r][colIdx]) {
-          c.fillRect(Math.round(ox + (colIdx - mat[r].length * 0.5) * px), Math.round(oy + r * px), px, px);
-        }
+  function drawMatrix(c, mat, x, y, px, pCol, sCol) {
+    const rows = mat.length;
+    const cols = mat[0].length;
+    const ox = Math.round(x - (cols * px) * 0.5);
+    const oy = Math.round(y - (rows * px) * 0.5);
+
+    for (let r = 0; r < rows; r++) {
+      for (let col = 0; col < cols; col++) {
+        const v = mat[r][col];
+        if (!v) continue;
+        c.fillStyle = v === 2 ? sCol : pCol;
+        c.fillRect(ox + col * px, oy + r * px, px, px);
       }
     }
-  }
-
-  function drawEnemy(c, en, x, y, px = 3) {
-    const pC = en.isOrganic ? zone.orgP : zone.mechP;
-    const sC = en.isOrganic ? zone.orgS : zone.mechS;
-    c.save();
-    c.translate(Math.round(x), Math.round(y));
-
-    // Alas izq y der
-    drawMatrixPart(c, en.wing, -14 * px, -2 * px, px, sC);
-    c.save();
-    c.scale(-1, 1);
-    drawMatrixPart(c, en.wing, -14 * px, -2 * px, px, sC);
-    c.restore();
-
-    // Piernas / tentáculos
-    drawMatrixPart(c, en.leg, -5 * px, 4 * px, px, pC);
-    c.save();
-    c.scale(-1, 1);
-    drawMatrixPart(c, en.leg, -5 * px, 4 * px, px, pC);
-    c.restore();
-
-    // Cuerpo
-    c.fillStyle = pC;
-    c.fillRect(-4 * px, -2 * px, 8 * px, 7 * px);
-
-    // Cabeza
-    drawMatrixPart(c, en.head, 0, -9 * px, px, sC);
-    c.restore();
-  }
-
-  function drawBoss(c, b) {
-    const pC = b.isOrganic ? zone.orgP : zone.mechP;
-    const sC = b.isOrganic ? zone.orgS : zone.mechS;
-    c.save();
-    c.translate(Math.round(b.x), Math.round(b.y));
-
-    // Alas dobles
-    for (const side of [-1, 1]) {
-      c.save();
-      c.scale(side, 1);
-      drawMatrixPart(c, WING_VARIANTS[b.isOrganic ? 3 : 0], -26, -12, 4, sC);
-      drawMatrixPart(c, WING_VARIANTS[b.isOrganic ? 4 : 1], -22, 4, 3, pC);
-      c.restore();
-    }
-
-    // Módulos activos
-    for (const md of b.modules) {
-      c.fillStyle = '#ffd166';
-      c.fillRect(Math.round(md.ox - 7), Math.round(md.oy - 7), 14, 14);
-    }
-
-    // Cuerpo central
-    c.fillStyle = pC;
-    c.fillRect(-18, -14, 36, 28);
-    c.strokeStyle = '#ffffff';
-    c.lineWidth = 2;
-    c.strokeRect(-18, -14, 36, 28);
-
-    // Cabeza principal
-    drawMatrixPart(c, HEAD_VARIANTS[b.isOrganic ? 3 : 0], 0, -24, 4, sC);
-
-    // Barra de vida
-    const bw = 140;
-    c.fillStyle = 'rgba(0,0,0,0.75)';
-    c.fillRect(-bw * 0.5, -38, bw, 6);
-    c.fillStyle = '#ffd166';
-    c.fillRect(-bw * 0.5, -38, Math.round(bw * Math.max(0, b.hp / b.maxHp)), 6);
-    c.restore();
   }
 
   function drawBackground(c) {
@@ -1487,45 +1305,24 @@
     c.fillRect(0, 0, W, H);
 
     if (zone.id === 'NEBULA') {
-      for (const it of envItems) {
-        if (it.kind === 'star') {
-          c.fillStyle = 'rgba(255,255,255,0.7)';
-          c.fillRect(Math.round(it.x), Math.round(it.y), it.sz, it.sz);
-        } else if (it.kind === 'planet') {
-          c.fillStyle = 'rgba(0, 240, 255, 0.14)';
-          c.fillRect(Math.round(it.x - it.r), Math.round(it.y - it.r), it.r * 2, it.r * 2);
-        }
-      }
+      c.fillStyle = 'rgba(255,255,255,0.65)';
+      for (const it of envItems) c.fillRect(Math.round(it.x), Math.round(it.y), it.sz, it.sz);
     } else if (zone.id === 'VOLCANO') {
-      // Paredes rocosas laterales y lava inferior
-      c.fillStyle = '#260b06';
-      c.fillRect(0, 0, 16, H);
-      c.fillRect(W - 16, 0, 16, H);
-      c.fillStyle = 'rgba(255, 107, 53, 0.22)';
-      c.fillRect(0, H - 14, W, 14);
-      for (const it of envItems) {
-        c.fillStyle = '#ff6b35';
-        c.fillRect(Math.round(it.x), Math.round(it.y), it.sz, it.sz);
-      }
+      c.fillStyle = '#240905';
+      c.fillRect(0, 0, 14, H); c.fillRect(W - 14, 0, 14, H);
+      c.fillStyle = '#ff6b35';
+      for (const it of envItems) c.fillRect(Math.round(it.x), Math.round(it.y), it.sz, it.sz);
     } else if (zone.id === 'ABYSS') {
-      for (const it of envItems) {
-        c.fillStyle = 'rgba(45, 212, 191, 0.28)';
-        const ox = Math.sin(it.ph) * 6;
-        c.fillRect(Math.round(it.x + ox), Math.round(it.y), it.r * 2, it.r * 2);
-      }
+      c.fillStyle = 'rgba(52, 211, 153, 0.32)';
+      for (const it of envItems) c.fillRect(Math.round(it.x + Math.sin(it.ph) * 6), Math.round(it.y), it.r * 2, it.r * 2);
     } else if (zone.id === 'FACTORY') {
-      c.fillStyle = 'rgba(245, 158, 11, 0.10)';
-      for (const it of envItems) {
-        c.fillRect(14, Math.round(it.y), W - 28, 6);
-      }
+      c.fillStyle = 'rgba(245, 158, 11, 0.11)';
+      for (const it of envItems) c.fillRect(14, Math.round(it.y), W - 28, 6);
       c.fillStyle = '#1e293b';
-      c.fillRect(0, 0, 14, H);
-      c.fillRect(W - 14, 0, 14, H);
-    } else if (zone.id === 'CRISTAL') {
-      for (const it of envItems) {
-        c.fillStyle = 'rgba(192, 132, 252, 0.35)';
-        c.fillRect(Math.round(it.x), Math.round(it.y), it.sz, it.sz * 2);
-      }
+      c.fillRect(0, 0, 14, H); c.fillRect(W - 14, 0, 14, H);
+    } else {
+      c.fillStyle = 'rgba(167, 139, 250, 0.38)';
+      for (const it of envItems) c.fillRect(Math.round(it.x), Math.round(it.y), it.sz, it.sz * 2);
     }
   }
 
@@ -1536,18 +1333,24 @@
     drawBackground(ctx);
 
     for (const ast of asteroids) {
-      ctx.fillStyle = '#334155';
-      ctx.strokeStyle = 'rgba(255,255,255,0.3)';
-      ctx.lineWidth = 2;
+      ctx.fillStyle = '#334155'; ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 2;
       ctx.fillRect(Math.round(ast.x - 15), Math.round(ast.y - 13), 30, 26);
       ctx.strokeRect(Math.round(ast.x - 15), Math.round(ast.y - 13), 30, 26);
     }
 
+    // Orbes de mejora
+    for (const orb of orbs) {
+      const pulse = Math.round(Math.sin(orb.phase) * 2);
+      const col = orb.type === 'WEAPON' ? '#ffd166' : (orb.type === 'POD' ? '#00f0ff' : (orb.type === 'TURRET' ? '#c084fc' : '#34d399'));
+      ctx.fillStyle = col;
+      ctx.fillRect(Math.round(orb.x - 7 - pulse * 0.5), Math.round(orb.y - 7 - pulse * 0.5), 14 + pulse, 14 + pulse);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(Math.round(orb.x - 3), Math.round(orb.y - 3), 6, 6);
+    }
+
     for (const tr of turrets) {
-      ctx.fillStyle = '#ffd166';
-      ctx.fillRect(Math.round(tr.x - 7), Math.round(tr.y - 6), 14, 12);
-      ctx.fillStyle = '#38bdf8';
-      ctx.fillRect(Math.round(tr.x - 2), Math.round(tr.y - 12), 4, 6);
+      ctx.fillStyle = '#c084fc'; ctx.fillRect(Math.round(tr.x - 7), Math.round(tr.y - 6), 14, 12);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(tr.x - 2), Math.round(tr.y - 12), 4, 6);
     }
 
     for (const b of bullets) {
@@ -1556,28 +1359,39 @@
     }
 
     for (const en of enemies) {
-      drawEnemy(ctx, en, en.x, en.y + Math.sin(en.phase) * 2, 3);
+      drawMatrix(
+        ctx, en.matrix, en.x, en.y + Math.sin(en.phase) * 2, 3,
+        en.isOrganic ? zone.orgP : zone.mechP,
+        en.isOrganic ? zone.orgS : zone.mechS
+      );
     }
 
-    if (boss) drawBoss(ctx, boss);
+    if (boss) {
+      drawMatrix(
+        ctx, boss.matrix, boss.x, boss.y, 4,
+        boss.isOrganic ? zone.orgP : zone.mechP,
+        boss.isOrganic ? zone.orgS : zone.mechS
+      );
+      const bw = 140;
+      ctx.fillStyle = 'rgba(0,0,0,0.75)';
+      ctx.fillRect(Math.round(boss.x - bw * 0.5), Math.round(boss.y - 34), bw, 6);
+      ctx.fillStyle = '#ffd166';
+      ctx.fillRect(Math.round(boss.x - bw * 0.5), Math.round(boss.y - 34), Math.round(bw * Math.max(0, boss.hp / boss.maxHp)), 6);
+    }
 
     if (hasPod) {
       ctx.fillStyle = zone.sCol;
       ctx.fillRect(Math.round(pod.x - 8), Math.round(pod.y - 8), 16, 16);
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
       ctx.strokeRect(Math.round(pod.x - 8), Math.round(pod.y - 8), 16, 16);
     }
 
-    if ((state === 'PLAYING' || state === 'UPGRADE') && (player.invuln <= 0 || Math.floor(time * 16) % 2 === 0)) {
+    if (state === 'PLAYING' && (player.invuln <= 0 || Math.floor(time * 16) % 2 === 0)) {
       ctx.save();
       ctx.translate(Math.round(player.x), Math.round(player.y));
-      ctx.fillStyle = zone.sCol;
-      ctx.fillRect(-16, -2, 32, 8);
-      ctx.fillStyle = zone.pCol;
-      ctx.fillRect(-6, -14, 12, 24);
-      ctx.fillStyle = '#ffd166';
-      ctx.fillRect(-3, -18, 6, 5);
+      ctx.fillStyle = zone.sCol; ctx.fillRect(-16, -2, 32, 8);
+      ctx.fillStyle = zone.pCol; ctx.fillRect(-6, -14, 12, 24);
+      ctx.fillStyle = '#ffd166'; ctx.fillRect(-3, -18, 6, 5);
       if (player.charge > 0.05) {
         const sz = Math.round(6 + player.charge * 14);
         ctx.fillRect(Math.round(-sz * 0.5), Math.round(-28 - sz * 0.5), sz, sz);
@@ -1600,7 +1414,7 @@
   }
 
   // =========================================================================
-  // 12. HUD, CÓDICE Y NAVEGACIÓN
+  // 11. HUD, CÓDICE Y NAVEGACIÓN
   // =========================================================================
   function updateHUD() {
     document.getElementById('hp-bar').style.width = `${(player.hp / player.maxHp) * 100}%`;
@@ -1608,9 +1422,9 @@
     document.getElementById('score-val').textContent = String(score).padStart(6, '0');
     document.getElementById('zone-label').textContent = zone.name;
     document.getElementById('wave-label').textContent = `OLEADA ${wave}`;
-    document.getElementById('weapon-label').textContent = `ARMA: ${WEAPON_LABELS[activeWeapon]}`;
+    document.getElementById('weapon-label').textContent = `ARMA: ${WEAPON_NAMES[activeWeapon]} NV.${weaponLvl}`;
     document.getElementById('gear-label').textContent =
-      `POD: ${hasPod ? 'SI' : 'NO'} · TOR: ${hasTurrets ? turrets.length + '/' + maxTurrets : 'NO'}`;
+      `POD: ${hasPod ? 'NV.' + podLvl : 'NO'} · TOR: ${hasTurrets ? maxTurrets : 'NO'}`;
   }
 
   function showToast(msg) {
@@ -1625,7 +1439,7 @@
     const grid = document.getElementById('codex-grid');
     grid.innerHTML = '';
 
-    ENEMY_SPECIES.forEach((sp, idx) => {
+    SPECIES.forEach(sp => {
       const unlocked = discovered.has(sp.id);
       const card = document.createElement('div');
       card.className = `codex-card ${unlocked ? '' : 'locked'}`;
@@ -1639,8 +1453,13 @@
       cctx.fillRect(0, 0, 200, 76);
 
       if (unlocked) {
-        const sample = createEnemy(sp, 100, 44, 44, idx);
-        drawEnemy(cctx, sample, 100, 44, 3.2);
+        const isOrg = sp.faction === 'ORG';
+        const mat = sp.isBoss ? generateBossMatrix(sp.seed, isOrg) : generateInvaderMatrix(sp.seed, isOrg);
+        drawMatrix(
+          cctx, mat, 100, 40, sp.isBoss ? 3 : 3.5,
+          isOrg ? '#10b981' : '#38bdf8',
+          isOrg ? '#a3e635' : '#fde047'
+        );
       } else {
         cctx.fillStyle = '#64748b';
         cctx.font = 'bold 20px monospace';
@@ -1684,7 +1503,6 @@
   function goHome() {
     state = 'MENU';
     document.getElementById('gameover-screen').classList.add('fade-hidden');
-    document.getElementById('upgrade-screen').classList.add('fade-hidden');
     document.getElementById('codex-screen').classList.add('fade-hidden');
     document.getElementById('hud').classList.add('fade-hidden');
     document.getElementById('touch-ui').classList.add('fade-hidden');
@@ -1696,10 +1514,12 @@
     zone = ZONES[Math.floor(Math.random() * ZONES.length)];
     wave = 1;
     score = 0;
+    orbDropCounter = 0;
+    fireDirector.cooldown = 0.9;
 
     activeWeapon = 'LASER';
-    unlockedWeapons = ['LASER'];
     weaponLvl = 1;
+    weaponOrbs = 0;
     hasPod = false;
     podLvl = 1;
     hasTurrets = false;
@@ -1720,6 +1540,7 @@
     turrets = [];
     bullets = [];
     enemyBullets = [];
+    orbs = [];
     asteroids = [];
     particles = [];
     activeDragId = null;
@@ -1729,7 +1550,6 @@
 
     document.getElementById('menu-screen').classList.add('fade-hidden');
     document.getElementById('gameover-screen').classList.add('fade-hidden');
-    document.getElementById('upgrade-screen').classList.add('fade-hidden');
     document.getElementById('codex-screen').classList.add('fade-hidden');
     document.getElementById('hud').classList.remove('fade-hidden');
     document.getElementById('touch-ui').classList.remove('fade-hidden');
