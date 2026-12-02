@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>XENO-MODULAR // R-Invaders Procedural</title>
+<title>XENO-ZONES // R-Invaders Procedural</title>
 <style>
   :root {
     --bg: #040508;
-    --panel: rgba(10, 14, 24, 0.92);
+    --panel: rgba(11, 15, 26, 0.94);
     --border: rgba(255, 255, 255, 0.16);
     --text: #f1f5f9;
     --muted: #94a3b8;
@@ -44,7 +44,7 @@
     display: block;
     background: #040508;
     touch-action: none;
-    box-shadow: 0 0 50px rgba(0, 0, 0, 0.95);
+    box-shadow: 0 0 50px rgba(0,0,0,0.95);
   }
 
   /* HUD Superior */
@@ -55,7 +55,7 @@
     transform: translateX(-50%);
     width: min(96vw, 720px);
     padding: 8px 12px;
-    background: rgba(6, 9, 16, 0.78);
+    background: rgba(6, 9, 16, 0.82);
     border: 1px solid var(--border);
     border-radius: 8px;
     display: grid;
@@ -66,12 +66,7 @@
     pointer-events: none;
     font-variant-numeric: tabular-nums;
   }
-  .hud-col {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 0;
-  }
+  .hud-col { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
   .hud-center { align-items: center; text-align: center; }
   .hud-right { align-items: flex-end; text-align: right; }
   .hud-label {
@@ -82,11 +77,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .hud-val {
-    font-size: 14px;
-    font-weight: 700;
-    white-space: nowrap;
-  }
+  .hud-val { font-size: 14px; font-weight: 700; white-space: nowrap; }
   .bar-wrap {
     width: 100%;
     max-width: 120px;
@@ -95,13 +86,9 @@
     border-radius: 2px;
     overflow: hidden;
   }
-  .bar-fill {
-    height: 100%;
-    width: 100%;
-    transition: width 0.1s linear;
-  }
+  .bar-fill { height: 100%; width: 100%; transition: width 0.1s linear; }
 
-  /* Controles Táctiles Limpios (Sin Pulso ni Cambiar) */
+  /* Controles Táctiles */
   .touch-controls {
     position: absolute;
     bottom: 18px;
@@ -115,16 +102,12 @@
     pointer-events: none;
     z-index: 12;
   }
-  .ctrl-cluster {
-    display: flex;
-    gap: 12px;
-    pointer-events: auto;
-  }
+  .ctrl-cluster { display: flex; gap: 12px; pointer-events: auto; }
   .t-btn {
     width: 66px;
     height: 66px;
     border-radius: 12px;
-    background: rgba(12, 16, 28, 0.84);
+    background: rgba(12, 16, 28, 0.86);
     border: 1.5px solid rgba(255,255,255,0.22);
     color: var(--text);
     display: flex;
@@ -137,25 +120,23 @@
     cursor: pointer;
     touch-action: manipulation;
   }
+  .t-btn.locked-btn {
+    opacity: 0.35;
+    border-style: dashed;
+  }
   .t-btn.active, .t-btn:active {
     border-color: var(--accent);
     background: rgba(0, 240, 255, 0.22);
     transform: scale(0.95);
   }
-  .t-btn .sub {
-    font-size: 8px;
-    color: var(--muted);
-    margin-top: 2px;
-  }
-  .t-btn.wide {
-    width: 78px;
-  }
+  .t-btn .sub { font-size: 8px; color: var(--muted); margin-top: 2px; }
+  .t-btn.wide { width: 78px; }
 
-  /* Overlays con Fade-In Sutil */
+  /* Overlays y Fade-In */
   .overlay {
     position: fixed;
     inset: 0;
-    background: rgba(4, 5, 9, 0.9);
+    background: rgba(4, 5, 9, 0.91);
     backdrop-filter: blur(8px);
     display: flex;
     flex-direction: column;
@@ -165,8 +146,8 @@
     z-index: 30;
     text-align: center;
     opacity: 1;
-    transition: opacity 0.35s ease, visibility 0.35s ease;
     visibility: visible;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
   }
   .overlay.fade-hidden {
     opacity: 0;
@@ -194,12 +175,7 @@
     color: var(--muted);
     margin-bottom: 20px;
   }
-  .btn-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: center;
-  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
   .btn {
     padding: 10px 18px;
     border-radius: 6px;
@@ -215,16 +191,12 @@
     pointer-events: auto;
     touch-action: manipulation;
   }
-  .btn.primary {
-    background: var(--accent);
-    color: #030508;
-    border-color: var(--accent);
-  }
+  .btn.primary { background: var(--accent); color: #030508; border-color: var(--accent); }
   .btn:active { transform: scale(0.96); }
 
-  /* Mejoras con Fade-In Sutil */
+  /* Mejoras con Miniatura y Fade-In */
   #upgrade-screen > * {
-    transform: translateY(8px);
+    transform: translateY(10px);
     transition: transform 0.35s ease;
   }
   #upgrade-screen:not(.fade-hidden) > * {
@@ -232,34 +204,39 @@
   }
   .upgrade-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
     gap: 12px;
     width: 100%;
-    max-width: 680px;
+    max-width: 700px;
     margin-top: 8px;
   }
   .up-card {
     background: rgba(16, 22, 36, 0.96);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 14px;
+    padding: 12px;
     text-align: left;
     cursor: pointer;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
     transition: border-color 0.2s, transform 0.15s;
   }
   .up-card:hover, .up-card:active {
     border-color: var(--accent);
     transform: translateY(-2px);
   }
-
-  /* Códice Scrolleable */
-  #codex-screen {
-    justify-content: flex-start;
-    padding-top: 16px;
+  .up-demo {
+    width: 100%;
+    height: 54px;
+    background: #050811;
+    border-radius: 4px;
+    border: 1px solid rgba(255,255,255,0.08);
+    image-rendering: pixelated;
   }
+
+  /* Códice */
+  #codex-screen { justify-content: flex-start; padding-top: 16px; }
   .codex-header {
     width: 100%;
     max-width: 780px;
@@ -268,15 +245,6 @@
     align-items: center;
     padding-bottom: 10px;
     border-bottom: 1px solid var(--border);
-    flex-shrink: 0;
-  }
-  .codex-tabs {
-    width: 100%;
-    max-width: 780px;
-    display: flex;
-    gap: 8px;
-    padding-top: 10px;
-    flex-wrap: wrap;
     flex-shrink: 0;
   }
   .codex-scroll {
@@ -291,7 +259,7 @@
   }
   .codex-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
     gap: 10px;
   }
   .codex-card {
@@ -313,12 +281,7 @@
     border: 1px solid rgba(255,255,255,0.08);
     image-rendering: pixelated;
   }
-  .tag-pill {
-    font-size: 9px;
-    font-weight: 700;
-    padding: 2px 6px;
-    border-radius: 3px;
-  }
+  .tag-pill { font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 3px; }
   .tag-org { background: rgba(16, 185, 129, 0.2); color: #34d399; }
   .tag-mec { background: rgba(0, 240, 255, 0.18); color: #38bdf8; }
   .tag-boss { background: rgba(255, 209, 102, 0.22); color: #ffd166; }
@@ -357,25 +320,25 @@
     </div>
 
     <div class="hud-col hud-center">
-      <span class="hud-label" id="biome-name">W1 · ESCENARIO</span>
+      <span class="hud-label" id="zone-label">ZONA 1 · NEBULOSA</span>
       <span class="hud-val" id="score-val">000000</span>
-      <span class="hud-label" id="wave-threat">TEMA: ASALTO</span>
+      <span class="hud-label" id="wave-label">OLEADA 1</span>
     </div>
 
     <div class="hud-col hud-right">
-      <span class="hud-label" id="weapon-name">ARMA: LÁSER</span>
-      <span class="hud-label" id="turret-status" style="color:#ffd166;">TORRETAS: 0/2</span>
+      <span class="hud-label" id="weapon-label">ARMA: LÁSER</span>
+      <span class="hud-label" id="gear-label" style="color:var(--gold);">POD: NO // TOR: NO</span>
       <button class="btn" id="btn-pause" style="padding:3px 8px; font-size:9px; margin-top:2px; pointer-events:auto;">PAUSA</button>
     </div>
   </div>
 
-  <div class="toast" id="toast">REGISTRO</div>
+  <div class="toast" id="toast">AVISO</div>
 
   <!-- Controles Táctiles -->
   <div class="touch-controls fade-hidden" id="touch-ui">
     <div class="ctrl-cluster">
-      <div class="t-btn" id="btn-pod">POD<span class="sub">LANZAR</span></div>
-      <div class="t-btn" id="btn-turret">TORRE<span class="sub">DESPLEGAR</span></div>
+      <div class="t-btn locked-btn" id="btn-pod">POD<span class="sub">BLOQUEADO</span></div>
+      <div class="t-btn locked-btn" id="btn-turret">TORRE<span class="sub">BLOQUEADO</span></div>
     </div>
     <div class="ctrl-cluster">
       <div class="t-btn wide" id="btn-beam">WAVE<span class="sub">CARGAR</span></div>
@@ -384,10 +347,10 @@
 
   <!-- Menú Principal -->
   <div class="overlay" id="menu-screen">
-    <div class="title-tag">400 Piezas Modulares · Escenarios Procedurales</div>
-    <h1>XENO-MODULAR</h1>
+    <div class="title-tag">5 Zonas · Patrones Tácticos · Pixel Art</div>
+    <h1>XENO-ZONES</h1>
     <p class="subtitle">
-      Enemigos y jefes ensamblados con partes <strong>mecánicas</strong> y <strong>orgánicas</strong>. Despliega el <strong>Force Pod</strong>, instala <strong>Torretas</strong> de apoyo y carga el <strong>Cañón Wave</strong>.
+      Inicia con tu disparo base y el <strong>Cañón Wave</strong>. Desbloquea el <strong>Force Pod</strong>, <strong>Torretas</strong> y nuevas armas entre oleadas frente a criaturas orgánicas, unidades mecánicas y jefes exigentes.
     </p>
     <div class="btn-row">
       <button class="btn primary" id="btn-start">Iniciar Partida</button>
@@ -396,11 +359,11 @@
     </div>
   </div>
 
-  <!-- Mejoras con Fade-In -->
+  <!-- Mejoras con Fade-In y Miniaturas -->
   <div class="overlay fade-hidden" id="upgrade-screen">
-    <div class="title-tag" style="color:var(--gold);">Oleada Completada</div>
-    <h2 style="font-size:22px; margin-bottom:6px;">SELECCIONA MEJORA</h2>
-    <p class="subtitle" style="margin-bottom:12px;">El arma seleccionada quedará equipada automáticamente.</p>
+    <div class="title-tag" style="color:var(--gold);">Oleada Superada</div>
+    <h2 style="font-size:22px; margin-bottom:6px;">ELIGE UNA MEJORA</h2>
+    <p class="subtitle" style="margin-bottom:10px;">El arma seleccionada quedará activa.</p>
     <div class="upgrade-grid" id="upgrade-grid"></div>
   </div>
 
@@ -408,14 +371,10 @@
   <div class="overlay fade-hidden" id="codex-screen">
     <div class="codex-header">
       <div style="text-align:left;">
-        <div class="title-tag" style="margin:0;">Archivo Táctico y Xenobiológico</div>
-        <h2 style="font-size:18px;">CÓDICE MODULAR</h2>
+        <div class="title-tag" style="margin:0;">Especies y Jefes</div>
+        <h2 style="font-size:18px;">CÓDICE XENOBIOLÓGICO</h2>
       </div>
       <button class="btn" id="btn-close-codex">Cerrar</button>
-    </div>
-    <div class="codex-tabs">
-      <button class="btn primary" id="tab-species" style="padding:6px 12px; font-size:10px;">Especies y Jefes</button>
-      <button class="btn" id="tab-parts" style="padding:6px 12px; font-size:10px;">Piezas (400)</button>
     </div>
     <div class="codex-scroll" id="codex-scroll">
       <div class="codex-grid" id="codex-grid"></div>
@@ -424,7 +383,7 @@
 
   <!-- Game Over -->
   <div class="overlay fade-hidden" id="gameover-screen">
-    <div class="title-tag" style="color:var(--accent2);">Unidad Perdida</div>
+    <div class="title-tag" style="color:var(--accent2);">Nave Destruida</div>
     <h1>FIN DE PARTIDA</h1>
     <p class="subtitle" id="go-stats"></p>
     <div class="btn-row">
@@ -440,150 +399,135 @@
   'use strict';
 
   // =========================================================================
-  // 1. MODULAR PART POOLS: 100 BODIES, 100 HEADS, 100 WINGS, 100 LEGS
-  // 001..050 = MECÁNICO (MEC) | 051..100 = ORGÁNICO (ORG)
+  // 1. POOL CURADO DE PARTES Y ENEMIGOS (VARIEDAD REAL PARA 5 ZONAS)
   // =========================================================================
-  const THEMES = ['ASALTO', 'ENJAMBRE', 'BLINDAJE', 'ABISAL', 'SIMBIOSIS'];
+  const HEAD_VARIANTS = [
+    // Mecánicas (0..2)
+    [[0,1,1,1,0],[1,1,2,1,1],[1,0,1,0,1]],
+    [[1,1,1,1,1],[0,1,2,1,0],[0,0,1,0,0]],
+    [[0,0,1,0,0],[0,1,2,1,0],[1,1,1,1,1]],
+    // Orgánicas (3..5)
+    [[0,1,1,1,0],[1,2,1,2,1],[0,1,1,1,0]],
+    [[1,0,1,0,1],[0,1,2,1,0],[1,1,0,1,1]],
+    [[0,1,2,1,0],[1,1,1,1,1],[0,1,0,1,0]]
+  ];
 
-  function generatePartPool(category, prefix) {
-    const pool = [];
-    for (let i = 1; i <= 100; i++) {
-      const isOrganic = i > 50;
-      const faction = isOrganic ? 'ORG' : 'MEC';
-      const theme = THEMES[(i * 7 + category.length) % THEMES.length];
-      const variant = i % 6;
-      const code = `${prefix}-${String(i).padStart(3, '0')}`;
-      const name = isOrganic
-        ? `${category} ${['Quitina','Espora','Quimera','Cilio','Nódulo'][i%5]}-${i}`
-        : `${category} ${['Vanguard','Aegis','Viper','Kronos','Servo'][i%5]}-${i}`;
-      pool.push({
-        id: code,
-        category,
-        faction,
-        isOrganic,
-        theme,
-        variant,
-        name,
-        hpBonus: (i % 9) * 3,
-        fireRateBonus: (i % 5) * 0.08
-      });
-    }
-    return pool;
-  }
+  const WING_VARIANTS = [
+    // Mecánicas
+    [[1,1,0],[1,1,1],[0,1,1]],
+    [[0,1,1],[1,1,1],[1,0,0]],
+    [[1,0,1],[1,1,1],[1,0,1]],
+    // Orgánicas
+    [[0,1,1],[1,1,0],[0,1,1]],
+    [[1,1,0],[0,1,1],[1,1,0]],
+    [[0,1,0],[1,1,1],[0,1,0]]
+  ];
 
-  const PART_POOLS = {
-    bodies: generatePartPool('Cuerpo', 'BDY'),
-    heads: generatePartPool('Cabeza', 'HD'),
-    wings: generatePartPool('Ala', 'WNG'),
-    legs: generatePartPool('Extremidad', 'LEG')
-  };
+  const LEG_VARIANTS = [
+    [[1,0],[1,1],[0,1]],
+    [[0,1],[1,1],[1,0]],
+    [[1,1],[0,1],[1,0]],
+    [[0,1],[1,0],[1,1]]
+  ];
 
-  function pickSmartPart(pool, theme, preferOrganic, seedShift = 0) {
-    // Filtra por facción y temática de forma pseudointeligente
-    const matches = pool.filter(p => p.isOrganic === preferOrganic && p.theme === theme);
-    if (matches.length > 0) {
-      return matches[Math.floor((Math.random() * 100 + seedShift)) % matches.length];
-    }
-    const sameFaction = pool.filter(p => p.isOrganic === preferOrganic);
-    return sameFaction[Math.floor(Math.random() * sameFaction.length)];
-  }
-
-  // =========================================================================
-  // 2. ESCENARIOS PROCEDURALES Y PALETAS (NO SOLO ESPACIO)
-  // =========================================================================
-  const SCENARIOS = [
+  const ENEMY_SPECIES = [
     {
-      name: 'NEBULOSA DE CIAN', envType: 'SPACE', theme: 'ASALTO',
-      bgTop: '#03080e', bgBot: '#071722', horizon: '#0ea5e9',
-      nebula: 'rgba(0, 240, 255, 0.11)',
-      playerP: '#f8fafc', playerS: '#00f0ff', pod: '#38bdf8',
+      id: 'vanguard_mech', name: 'Caza Vanguardia', faction: 'MEC', tag: 'tag-mec',
+      pattern: 'AIM_SHOT', hp: 18, speed: 1,
+      desc: 'Caza ligero con mira láser; dispara ráfagas dirigidas hacia tu posición.',
+      tactic: 'Mantente en movimiento lateral constante.'
+    },
+    {
+      id: 'spore_jelly', name: 'Medusa de Esporas', faction: 'ORG', tag: 'tag-org',
+      pattern: 'SPREAD_FAN', hp: 26, speed: 0.9,
+      desc: 'Organismo flotante con tentáculos que libera esporas en abanico triple.',
+      tactic: 'Atraviesa entre los ángulos de sus esporas.'
+    },
+    {
+      id: 'mantis_dive', name: 'Mantis de Asalto', faction: 'MEC', tag: 'tag-mec',
+      pattern: 'DIVE_STRIKE', hp: 22, speed: 1.3,
+      desc: 'Interceptor agresivo que rompe la formación y cae en picada directa.',
+      tactic: 'Esquiva su caída y elimínalo antes de que regrese.'
+    },
+    {
+      id: 'brood_weaver', name: 'Tejedor de Enjambre', faction: 'ORG', tag: 'tag-org',
+      pattern: 'SPIRAL_PULSE', hp: 30, speed: 0.85,
+      desc: 'Criatura simbiótica que alterna disparos en ángulo y pulsos cruzados.',
+      tactic: 'Usa el Cañón Wave para limpiar la fila.'
+    },
+    {
+      id: 'aegis_dread', name: 'Acorazado Aegis', faction: 'MEC', tag: 'tag-mec',
+      pattern: 'HEAVY_SALVO', hp: 52, speed: 0.75,
+      desc: 'Unidad blindada con doble cañón y cadencia sostenida.',
+      tactic: 'Concentra fuego de Plasma o Dispersión.'
+    },
+    {
+      id: 'boss_archon', name: 'Jefe Arconte Mecánico', faction: 'JEFE', tag: 'tag-boss',
+      pattern: 'BOSS_CYCLONE', hp: 460, isBoss: true,
+      desc: 'Núcleo acorazado con alas múltiples y cañones rotativos de alta presión.',
+      tactic: 'Destruye sus módulos laterales para abrir su núcleo.'
+    },
+    {
+      id: 'boss_leviathan', name: 'Jefe Leviatán Abisal', faction: 'JEFE', tag: 'tag-boss',
+      pattern: 'BOSS_SWARM', hp: 520, isBoss: true,
+      desc: 'Entidad orgánica colosal con múltiples cabezas y descargas en abanico.',
+      tactic: 'Elimina las cabezas secundarias primero.'
+    }
+  ];
+
+  // =========================================================================
+  // 2. 5 ZONAS CON FONDOS PROCEDURALES REALMENTE DISTINTOS
+  // =========================================================================
+  const ZONES = [
+    {
+      id: 'NEBULA', name: 'ZONA 1 · NEBULOSA ESTELAR',
+      bgTop: '#030712', bgBot: '#09192e', accent: '#00f0ff',
+      pCol: '#f8fafc', sCol: '#00f0ff',
       mechP: '#f43f5e', mechS: '#fb923c', orgP: '#10b981', orgS: '#a3e635', bulletE: '#ff3b6b'
     },
     {
-      name: 'CAÑÓN TECTÓNICO', envType: 'CANYON', theme: 'BLINDAJE',
-      bgTop: '#120805', bgBot: '#241008', horizon: '#f97316',
-      nebula: 'rgba(249, 115, 22, 0.11)',
-      playerP: '#f8fafc', playerS: '#38bdf8', pod: '#fbbf24',
-      mechP: '#ef4444', mechS: '#fde047', orgP: '#a855f7', orgS: '#f472b6', bulletE: '#fbbf24'
+      id: 'VOLCANO', name: 'ZONA 2 · CAÑÓN DE MAGMA',
+      bgTop: '#160604', bgBot: '#2e0d06', accent: '#ff6b35',
+      pCol: '#f8fafc', sCol: '#38bdf8',
+      mechP: '#fbbf24', mechS: '#ef4444', orgP: '#e879f9', orgS: '#fb7185', bulletE: '#fde047'
     },
     {
-      name: 'FOSA BIOLUMINISCENTE', envType: 'CAVERN', theme: 'ABISAL',
-      bgTop: '#030b09', bgBot: '#061d17', horizon: '#10b981',
-      nebula: 'rgba(16, 185, 129, 0.13)',
-      playerP: '#f8fafc', playerS: '#22d3ee', pod: '#34d399',
+      id: 'ABYSS', name: 'ZONA 3 · FOSA ORGÁNICA',
+      bgTop: '#020c0a', bgBot: '#06241d', accent: '#2dd4bf',
+      pCol: '#f8fafc', sCol: '#22d3ee',
       mechP: '#ec4899', mechS: '#f472b6', orgP: '#a3e635', orgS: '#2dd4bf', bulletE: '#ff49db'
     },
     {
-      name: 'CIUDADELA DE HIERRO', envType: 'RUINS', theme: 'ENJAMBRE',
-      bgTop: '#090912', bgBot: '#151526', horizon: '#818cf8',
-      nebula: 'rgba(129, 140, 248, 0.12)',
-      playerP: '#f8fafc', playerS: '#34d399', pod: '#818cf8',
-      mechP: '#f59e0b', mechS: '#fb7185', orgP: '#22d3ee', orgS: '#a3e635', bulletE: '#ff5555'
+      id: 'FACTORY', name: 'ZONA 4 · FORJA INDUSTRIAL',
+      bgTop: '#0b0d14', bgBot: '#1b2030', accent: '#f59e0b',
+      pCol: '#f8fafc', sCol: '#34d399',
+      mechP: '#38bdf8', mechS: '#f59e0b', orgP: '#c084fc', orgS: '#a3e635', bulletE: '#ff5555'
     },
     {
-      name: 'BOSQUE DE ESPORAS', envType: 'SPORE_GROVE', theme: 'SIMBIOSIS',
-      bgTop: '#09040c', bgBot: '#190821', horizon: '#e879f9',
-      nebula: 'rgba(232, 121, 249, 0.12)',
-      playerP: '#f8fafc', playerS: '#00f0ff', pod: '#c084fc',
+      id: 'CRISTAL', name: 'ZONA 5 · ABISMO DE CRISTAL',
+      bgTop: '#090414', bgBot: '#1a0b33', accent: '#c084fc',
+      pCol: '#f8fafc', sCol: '#00f0ff',
       mechP: '#fb7185', mechS: '#fde047', orgP: '#4ade80', orgS: '#e879f9', bulletE: '#ff2a6d'
     }
   ];
 
-  // =========================================================================
-  // 3. CÓDICE (ESPECIES + PIEZAS DESCUBIERTAS)
-  // =========================================================================
-  const SPECIES_LIST = [
-    {
-      id: 'scout_mod', name: 'Explorador Modular', type: 'MECÁNICA', tag: 'tag-mec', threat: 'BAJA',
-      desc: 'Ensamblado con cuerpo, cabeza, alas y extremidades de patrulla.', tactic: 'Constante y predecible en formación.'
-    },
-    {
-      id: 'bio_stalker', name: 'Acechador Simbiótico', type: 'ORGÁNICA', tag: 'tag-org', threat: 'MEDIA',
-      desc: 'Tejido orgánico articulado que lanza disparos en ángulo y rompe filas.', tactic: 'Usa el Force Pod para bloquear esporas.'
-    },
-    {
-      id: 'heavy_ward', name: 'Bastión Artillado', type: 'MECÁNICA', tag: 'tag-mec', threat: 'ALTA',
-      desc: 'Casco denso con placas y módulos de fuego dirigido.', tactic: 'El Cañón de Plasma o Wave perfora su blindaje.'
-    },
-    {
-      id: 'boss_hydra', name: 'Jefe Quimera Multi-Cabeza', type: 'JEFE', tag: 'tag-boss', threat: 'EXTREMA',
-      desc: 'Jefe colosal con múltiples cabezas, alas extendidas y extremidades activas.', tactic: 'Destruye extremidades y cabezas para reducir cadencia.'
-    },
-    {
-      id: 'boss_colossus', name: 'Jefe Coloso de Asedio', type: 'JEFE', tag: 'tag-boss', threat: 'EXTREMA',
-      desc: 'Estructura masiva con doble set de alas, múltiples módulos y ráfagas escalonadas.', tactic: 'Despliega torretas auxiliares en los flancos.'
-    }
-  ];
-
-  let discoveredSpecies = new Set(JSON.parse(localStorage.getItem('xm_sp_v1') || '["scout_mod","bio_stalker"]'));
-  let discoveredParts = new Set(JSON.parse(localStorage.getItem('xm_pt_v1') || '["BDY-001","HD-001","WNG-001","LEG-001","BDY-051","HD-051","WNG-051","LEG-051"]'));
-
-  function registerSpecies(id) {
-    if (!discoveredSpecies.has(id)) {
-      discoveredSpecies.add(id);
-      localStorage.setItem('xm_sp_v1', JSON.stringify([...discoveredSpecies]));
-      const s = SPECIES_LIST.find(x => x.id === id);
-      if (s) showToast(`NUEVO EN CÓDICE: ${s.name}`);
-    }
-  }
-
-  function registerPart(part) {
-    if (part && !discoveredParts.has(part.id)) {
-      discoveredParts.add(part.id);
-      localStorage.setItem('xm_pt_v1', JSON.stringify([...discoveredParts]));
+  let discovered = new Set(JSON.parse(localStorage.getItem('xz_disc_v1') || '["vanguard_mech","spore_jelly"]'));
+  function unlockSpecies(id) {
+    if (!discovered.has(id)) {
+      discovered.add(id);
+      localStorage.setItem('xz_disc_v1', JSON.stringify([...discovered]));
+      const sp = ENEMY_SPECIES.find(x => x.id === id);
+      if (sp) showToast(`CÓDICE: ${sp.name}`);
     }
   }
 
   // =========================================================================
-  // 4. AUDIO PROCEDURAL (WEB AUDIO API)
+  // 3. AUDIO PROCEDURAL (WEB AUDIO API)
   // =========================================================================
   class SoundEngine {
     constructor() {
-      this.ctx = null;
-      this.enabled = true;
-      this.step = 0;
-      this.nextNoteTime = 0;
-      this.tempo = 124;
+      this.ctx = null; this.enabled = true;
+      this.step = 0; this.nextTime = 0; this.tempo = 124;
       this.scale = [110, 130.81, 146.83, 164.81, 196.00, 220, 261.63];
     }
     init() {
@@ -598,68 +542,53 @@
       if (!this.enabled || !this.ctx) return;
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
+      const g = this.ctx.createGain();
       osc.type = w === 'WAVE' ? 'sawtooth' : (w === 'PLASMA' ? 'triangle' : 'square');
-      osc.frequency.setValueAtTime(w === 'WAVE' ? 900 : 740, now);
-      osc.frequency.exponentialRampToValueAtTime(w === 'WAVE' ? 120 : 180, now + (w === 'WAVE' ? 0.24 : 0.08));
-      gain.gain.setValueAtTime(w === 'WAVE' ? 0.14 : 0.045, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + (w === 'WAVE' ? 0.25 : 0.085));
-      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.frequency.setValueAtTime(w === 'WAVE' ? 920 : 750, now);
+      osc.frequency.exponentialRampToValueAtTime(w === 'WAVE' ? 120 : 185, now + (w === 'WAVE' ? 0.24 : 0.08));
+      g.gain.setValueAtTime(w === 'WAVE' ? 0.14 : 0.045, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + (w === 'WAVE' ? 0.25 : 0.085));
+      osc.connect(g); g.connect(this.ctx.destination);
       osc.start(now); osc.stop(now + (w === 'WAVE' ? 0.26 : 0.09));
     }
     playExplosion(big = false) {
       if (!this.enabled || !this.ctx) return;
       const now = this.ctx.currentTime;
-      const dur = big ? 0.42 : 0.16;
+      const dur = big ? 0.45 : 0.16;
       const buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * dur), this.ctx.sampleRate);
       const d = buf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      const src = this.ctx.createBufferSource();
-      src.buffer = buf;
-      const flt = this.ctx.createBiquadFilter();
-      flt.type = 'lowpass';
-      flt.frequency.setValueAtTime(big ? 680 : 1000, now);
+      const src = this.ctx.createBufferSource(); src.buffer = buf;
+      const flt = this.ctx.createBiquadFilter(); flt.type = 'lowpass';
+      flt.frequency.setValueAtTime(big ? 700 : 1000, now);
       flt.frequency.exponentialRampToValueAtTime(65, now + dur);
-      const gain = this.ctx.createGain();
-      gain.gain.setValueAtTime(big ? 0.18 : 0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      src.connect(flt); flt.connect(gain); gain.connect(this.ctx.destination);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(big ? 0.18 : 0.08, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      src.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
       src.start(now);
-    }
-    playPod() {
-      if (!this.enabled || !this.ctx) return;
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(360, now);
-      osc.frequency.exponentialRampToValueAtTime(820, now + 0.11);
-      gain.gain.setValueAtTime(0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-      osc.connect(gain); gain.connect(this.ctx.destination);
-      osc.start(now); osc.stop(now + 0.13);
     }
     updateMusic(isBoss) {
       if (!this.enabled || !this.ctx) return;
-      const target = isBoss ? 142 : 122;
+      const target = isBoss ? 144 : 122;
       this.tempo += (target - this.tempo) * 0.05;
       const stepDur = (60 / this.tempo) / 4;
-      while (this.nextNoteTime < this.ctx.currentTime + 0.08) {
+      while (this.nextTime < this.ctx.currentTime + 0.08) {
         const pat = [0, 0, 2, 0, 3, 3, 4, 2];
         const freq = this.scale[pat[this.step % pat.length]] * (isBoss && this.step % 4 === 2 ? 0.5 : 1);
         const osc = this.ctx.createOscillator();
         const flt = this.ctx.createBiquadFilter();
-        const gain = this.ctx.createGain();
+        const g = this.ctx.createGain();
         osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(freq, this.nextNoteTime);
+        osc.frequency.setValueAtTime(freq, this.nextTime);
         flt.type = 'lowpass';
-        flt.frequency.setValueAtTime(isBoss ? 640 : 390, this.nextNoteTime);
-        flt.frequency.exponentialRampToValueAtTime(135, this.nextNoteTime + 0.13);
-        gain.gain.setValueAtTime(0.032, this.nextNoteTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.nextNoteTime + 0.14);
-        osc.connect(flt); flt.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(this.nextNoteTime); osc.stop(this.nextNoteTime + 0.15);
-        this.nextNoteTime += stepDur;
+        flt.frequency.setValueAtTime(isBoss ? 680 : 390, this.nextTime);
+        flt.frequency.exponentialRampToValueAtTime(135, this.nextTime + 0.13);
+        g.gain.setValueAtTime(0.032, this.nextTime);
+        g.gain.exponentialRampToValueAtTime(0.001, this.nextTime + 0.14);
+        osc.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
+        osc.start(this.nextTime); osc.stop(this.nextTime + 0.15);
+        this.nextTime += stepDur;
         this.step = (this.step + 1) % 32;
       }
     }
@@ -667,7 +596,7 @@
   const audio = new SoundEngine();
 
   // =========================================================================
-  // 5. CANVAS ESTABLE
+  // 4. CANVAS ESTABLE
   // =========================================================================
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
@@ -695,37 +624,35 @@
   applyCanvasSize();
 
   // =========================================================================
-  // 6. ESTADO, ARMAS Y TORRETAS AUXILIARES
+  // 5. ESTADO DEL JUEGO (MEJORAS DESBLOQUEABLES)
   // =========================================================================
-  const WEAPONS = ['LASER', 'SPREAD', 'PLASMA', 'NEEDLE'];
-  const WEAPON_NAMES = { LASER: 'LÁSER', SPREAD: 'DISPERSIÓN', PLASMA: 'PLASMA', NEEDLE: 'AGUJAS' };
+  const WEAPON_LABELS = { LASER: 'LÁSER BASE', SPREAD: 'DISPERSIÓN', PLASMA: 'PLASMA', NEEDLE: 'AGUJAS' };
 
-  let state = 'MENU'; // MENU, PLAYING, PAUSED, UPGRADE, GAMEOVER
-  let scenario = SCENARIOS[0];
-  let waveCount = 1;
+  let state = 'MENU';
+  let zone = ZONES[0];
+  let wave = 1;
   let score = 0;
   let time = 0;
 
   let activeWeapon = 'LASER';
   let unlockedWeapons = ['LASER'];
   let weaponLvl = 1;
-  let maxTurrets = 2;
+
+  // Bloqueados al inicio: se obtienen por mejoras
+  let hasPod = false;
+  let podLvl = 1;
+  let hasTurrets = false;
+  let maxTurrets = 0;
 
   const player = {
     x: W * 0.5, y: H * 0.78,
-    r: 15,
-    hp: 100, maxHp: 100,
-    fireTimer: 0,
-    charge: 0,
-    charging: false,
-    invuln: 0
+    r: 15, hp: 100, maxHp: 100,
+    fireTimer: 0, charge: 0, charging: false, invuln: 0
   };
 
   const pod = {
     x: W * 0.5, y: H * 0.72,
-    r: 10,
-    state: 'ATTACHED',
-    vy: 0
+    r: 10, state: 'ATTACHED', vy: 0
   };
 
   let turrets = [];
@@ -734,69 +661,87 @@
   let enemies = [];
   let asteroids = [];
   let particles = [];
-  let bgProps = [];
+  let envItems = [];
   let boss = null;
   let formationDir = 1;
   let shake = 0;
 
   // =========================================================================
-  // 7. ESCENARIOS PROCEDURALES VARIADOS (NO SOLO ESPACIO)
+  // 6. GENERADOR DE ESCENARIOS (5 ZONAS BIEN DIFERENCIADAS)
   // =========================================================================
-  function buildScenarioProps() {
-    bgProps = [];
-    for (let i = 0; i < 45; i++) {
-      bgProps.push({
-        x: Math.random() * W,
-        y: Math.random() * H,
-        w: 2 + Math.floor(Math.random() * 4),
-        h: 2 + Math.floor(Math.random() * 6),
-        spd: 30 + Math.random() * 95
-      });
+  function initEnvItems() {
+    envItems = [];
+    if (zone.id === 'NEBULA') {
+      // Estrellas + anillos/planetas lejanos
+      for (let i = 0; i < 65; i++) {
+        envItems.push({ kind: 'star', x: Math.random() * W, y: Math.random() * H, spd: 35 + Math.random() * 110, sz: Math.random() < 0.25 ? 3 : 2 });
+      }
+      for (let i = 0; i < 2; i++) {
+        envItems.push({ kind: 'planet', x: W * (0.25 + i * 0.5), y: H * (0.2 + i * 0.35), spd: 18, r: 22 + i * 10 });
+      }
+    } else if (zone.id === 'VOLCANO') {
+      // Brasas ascendentes + rocas laterales
+      for (let i = 0; i < 45; i++) {
+        envItems.push({ kind: 'ember', x: Math.random() * W, y: Math.random() * H, spd: -(55 + Math.random() * 95), sz: 2 + Math.floor(Math.random() * 2) });
+      }
+    } else if (zone.id === 'ABYSS') {
+      // Filamentos / burbujas bioluminiscentes
+      for (let i = 0; i < 36; i++) {
+        envItems.push({ kind: 'bio', x: Math.random() * W, y: Math.random() * H, spd: 40 + Math.random() * 70, r: 3 + Math.floor(Math.random() * 4), ph: Math.random() * 6 });
+      }
+    } else if (zone.id === 'FACTORY') {
+      // Vigas transversales y balizas
+      for (let i = 0; i < 8; i++) {
+        envItems.push({ kind: 'girder', x: 0, y: (H / 8) * i, spd: 75 });
+      }
+    } else if (zone.id === 'CRISTAL') {
+      // Fragmentos cristalinos flotantes
+      for (let i = 0; i < 34; i++) {
+        envItems.push({ kind: 'shard', x: Math.random() * W, y: Math.random() * H, spd: 50 + Math.random() * 85, sz: 4 + Math.floor(Math.random() * 3) });
+      }
     }
   }
 
   function refreshAsteroids() {
-    if (asteroids.length < 2 || waveCount % 3 === 1) {
+    if (asteroids.length < 2 || wave % 3 === 1) {
       asteroids = [];
-      const n = 3;
-      const step = W / (n + 1);
-      for (let i = 0; i < n; i++) {
+      const count = 3;
+      const step = W / (count + 1);
+      for (let i = 0; i < count; i++) {
         asteroids.push({
           x: step * (i + 1) + (Math.random() - 0.5) * 20,
           y: H * 0.58,
           r: 20,
-          hp: 40 + waveCount * 4
+          hp: 40 + wave * 5
         });
       }
     }
   }
 
   // =========================================================================
-  // 8. ENSAMBLAJE MODULAR DE ENEMIGOS Y JEFES
+  // 7. ENSAMBLAJE DE ENEMIGOS Y JEFES CON PATRONES DE ATAQUE
   // =========================================================================
-  function assembleEnemy(archetypeId, x, y, targetY, preferOrganic) {
-    const body = pickSmartPart(PART_POOLS.bodies, scenario.theme, preferOrganic, waveCount);
-    const head = pickSmartPart(PART_POOLS.heads, scenario.theme, preferOrganic, waveCount + 3);
-    const wing = pickSmartPart(PART_POOLS.wings, scenario.theme, preferOrganic, waveCount + 7);
-    const leg = pickSmartPart(PART_POOLS.legs, scenario.theme, preferOrganic, waveCount + 11);
-
-    registerPart(body);
-    registerPart(head);
-    registerPart(wing);
-    registerPart(leg);
-
-    const baseHp = archetypeId === 'heavy_ward' ? 42 : (archetypeId === 'bio_stalker' ? 24 : 16);
-    const hp = Math.round((baseHp + body.hpBonus) * (1 + (waveCount - 1) * 0.16));
+  function createEnemy(spec, x, y, targetY, idx) {
+    const isOrg = spec.faction === 'ORG';
+    const headIdx = (isOrg ? 3 : 0) + (idx % 3);
+    const wingIdx = (isOrg ? 3 : 0) + ((idx + 1) % 3);
+    const legIdx = (idx + wave) % LEG_VARIANTS.length;
+    const hp = Math.round(spec.hp * (1 + (wave - 1) * 0.16));
 
     return {
-      id: archetypeId,
-      isOrganic: preferOrganic,
-      body, head, wing, leg,
+      id: spec.id,
+      name: spec.name,
+      faction: spec.faction,
+      isOrganic: isOrg,
+      pattern: spec.pattern,
+      head: HEAD_VARIANTS[headIdx],
+      wing: WING_VARIANTS[wingIdx],
+      leg: LEG_VARIANTS[legIdx],
       x, y, targetY,
-      r: archetypeId === 'heavy_ward' ? 18 : 13,
+      r: spec.id === 'aegis_dread' ? 18 : 13,
       hp, maxHp: hp,
       phase: Math.random() * Math.PI * 2,
-      fireTimer: 1.1 + Math.random() * 2.2,
+      fireTimer: 1.0 + Math.random() * 1.8,
       diving: false,
       vx: 0, vy: 0
     };
@@ -808,102 +753,66 @@
     formationDir = 1;
     refreshAsteroids();
 
-    if (waveCount % 4 === 0) {
+    if (wave % 4 === 0) {
       spawnBoss();
       return;
     }
 
-    const rows = Math.min(4, 2 + Math.floor(waveCount / 2));
-    const cols = Math.min(7, 4 + Math.floor(waveCount / 2));
+    const regularPool = ENEMY_SPECIES.filter(s => !s.isBoss);
+    const rows = Math.min(4, 2 + Math.floor(wave / 2));
+    const cols = Math.min(7, 4 + Math.floor(wave / 2));
     const padX = 44;
     const gapX = cols > 1 ? (W - padX * 2) / (cols - 1) : 0;
 
     for (let r = 0; r < rows; r++) {
-      const preferOrganic = ((r + waveCount) % 2 === 1);
-      const arch = r === 0 && waveCount >= 2 ? 'heavy_ward' : (preferOrganic ? 'bio_stalker' : 'scout_mod');
-      registerSpecies(arch);
+      const spec = regularPool[(r * 2 + wave + Math.floor(Math.random() * 2)) % regularPool.length];
+      unlockSpecies(spec.id);
 
       for (let c = 0; c < cols; c++) {
         const ex = cols === 1 ? W * 0.5 : padX + c * gapX;
         const ey = -34 - r * 44;
-        enemies.push(assembleEnemy(arch, ex, ey, 88 + r * 46, preferOrganic));
+        enemies.push(createEnemy(spec, ex, ey, 88 + r * 46, r + c));
       }
     }
     updateHUD();
   }
 
   function spawnBoss() {
-    const isColossus = (Math.floor(waveCount / 4) % 2 === 0);
-    const spId = isColossus ? 'boss_colossus' : 'boss_hydra';
-    registerSpecies(spId);
+    const isLeviathan = (Math.floor(wave / 4) % 2 === 0);
+    const spec = ENEMY_SPECIES.find(s => s.id === (isLeviathan ? 'boss_leviathan' : 'boss_archon'));
+    unlockSpecies(spec.id);
 
-    const preferOrganic = Math.random() > 0.45;
-    const body = pickSmartPart(PART_POOLS.bodies, scenario.theme, preferOrganic, 1);
-    const heads = [];
-    const wings = [];
-    const legs = [];
-
-    const headCount = isColossus ? 3 : 2;
-    const wingCount = isColossus ? 4 : 2;
-    const legCount = isColossus ? 4 : 2;
-
-    for (let i = 0; i < headCount; i++) {
-      const h = pickSmartPart(PART_POOLS.heads, scenario.theme, i % 2 === 0 ? preferOrganic : !preferOrganic, i * 5);
-      registerPart(h);
-      heads.push({
-        part: h,
-        ox: (i - (headCount - 1) * 0.5) * 28,
-        oy: 18,
-        hp: 55 + waveCount * 14,
-        timer: 1.1 + i * 0.3
-      });
-    }
-
-    for (let i = 0; i < wingCount; i++) {
+    const hp = Math.round(spec.hp * (1 + (wave - 1) * 0.22));
+    const modules = [];
+    const modCount = isLeviathan ? 6 : 4;
+    for (let i = 0; i < modCount; i++) {
       const side = i % 2 === 0 ? -1 : 1;
-      const tier = Math.floor(i / 2);
-      const w = pickSmartPart(PART_POOLS.wings, scenario.theme, preferOrganic, i * 9);
-      registerPart(w);
-      wings.push({
-        part: w,
-        ox: side * (28 + tier * 20),
-        oy: -6 + tier * 14
+      const tier = Math.floor(i / 2) + 1;
+      modules.push({
+        ox: side * (26 + tier * 18),
+        oy: (i % 2 === 0 ? -12 : 14),
+        hp: 75 + wave * 18,
+        maxHp: 75 + wave * 18,
+        timer: 0.9 + i * 0.25
       });
     }
 
-    for (let i = 0; i < legCount; i++) {
-      const side = i % 2 === 0 ? -1 : 1;
-      const tier = Math.floor(i / 2);
-      const l = pickSmartPart(PART_POOLS.legs, scenario.theme, preferOrganic, i * 13);
-      registerPart(l);
-      legs.push({
-        part: l,
-        ox: side * (16 + tier * 14),
-        oy: 26 + tier * 10,
-        hp: 45 + waveCount * 12
-      });
-    }
-
-    registerPart(body);
-
-    const hp = (isColossus ? 460 : 340) + waveCount * 90;
     boss = {
-      spId,
-      isOrganic: preferOrganic,
-      body, heads, wings, legs,
-      x: W * 0.5,
-      y: -95,
-      targetY: 126,
-      r: 34,
-      hp, maxHp: hp,
+      id: spec.id,
+      pattern: spec.pattern,
+      isOrganic: isLeviathan,
+      x: W * 0.5, y: -95, targetY: 124,
+      r: 34, hp, maxHp: hp,
       phase: 0,
-      timer: 1.3
+      mainTimer: 1.1,
+      spiralAngle: 0,
+      modules
     };
-    showToast(`JEFE: ${spId === 'boss_colossus' ? 'COLOSO' : 'QUIMERA'}`);
+    showToast(`¡JEFE: ${spec.name}!`);
   }
 
   // =========================================================================
-  // 9. CONTROLES TÁCTILES Y TORRETAS AUXILIARES
+  // 8. CONTROLES TÁCTILES Y DISPARO
   // =========================================================================
   let activeDragId = null;
   let lastX = 0, lastY = 0;
@@ -936,8 +845,7 @@
 
   function togglePod() {
     audio.init();
-    if (state !== 'PLAYING') return;
-    audio.playPod();
+    if (state !== 'PLAYING' || !hasPod) return;
     if (pod.state === 'ATTACHED') {
       pod.state = 'DEPLOYED';
       pod.vy = -380;
@@ -951,19 +859,9 @@
 
   function deployTurret() {
     audio.init();
-    if (state !== 'PLAYING') return;
-    if (turrets.length >= maxTurrets) {
-      turrets.shift(); // Reemplaza la más antigua
-    }
-    audio.playPod();
-    turrets.push({
-      x: player.x,
-      y: player.y - 18,
-      life: 14.0,
-      fireTimer: 0.4
-    });
-    updateHUD();
-    showToast('TORRETA DESPLEGADA');
+    if (state !== 'PLAYING' || !hasTurrets || maxTurrets <= 0) return;
+    if (turrets.length >= maxTurrets) turrets.shift();
+    turrets.push({ x: player.x, y: player.y - 18, life: 15.0, fireTimer: 0.45 });
   }
 
   function releaseWave() {
@@ -972,12 +870,10 @@
       audio.playShoot('WAVE');
       shake = 5 + p * 4;
       bullets.push({
-        x: player.x, y: player.y - 20,
-        vx: 0, vy: -820,
+        x: player.x, y: player.y - 20, vx: 0, vy: -820,
         w: 14 + p * 24, h: 36 + p * 28,
-        dmg: Math.round((34 + p * 95) * (1 + (weaponLvl - 1) * 0.2)),
-        pierce: p > 0.7 ? 5 : 2,
-        isWave: true
+        dmg: Math.round((36 + p * 95) * (1 + (weaponLvl - 1) * 0.2)),
+        pierce: p > 0.7 ? 5 : 2, isWave: true
       });
     }
     player.charge = 0;
@@ -991,16 +887,10 @@
   btnBeam.addEventListener('pointerdown', e => {
     e.stopPropagation();
     audio.init();
-    if (state === 'PLAYING') {
-      player.charging = true;
-      btnBeam.classList.add('active');
-    }
+    if (state === 'PLAYING') { player.charging = true; btnBeam.classList.add('active'); }
   });
   window.addEventListener('pointerup', () => {
-    if (player.charging) {
-      btnBeam.classList.remove('active');
-      releaseWave();
-    }
+    if (player.charging) { btnBeam.classList.remove('active'); releaseWave(); }
   });
 
   const keys = {};
@@ -1016,51 +906,61 @@
   });
 
   // =========================================================================
-  // 10. ACTUALIZACIÓN DE JUEGO
+  // 9. SIMULACIÓN Y PATRONES DE ATAQUE
   // =========================================================================
-  function firePlayerWeapon() {
+  function firePlayerShot() {
     const mult = 1 + (weaponLvl - 1) * 0.22;
     audio.playShoot(activeWeapon);
 
     if (activeWeapon === 'SPREAD') {
-      for (const a of [-0.22, -0.1, 0, 0.1, 0.22]) {
-        bullets.push({
-          x: player.x, y: player.y - 16,
-          vx: Math.sin(a) * 680, vy: -Math.cos(a) * 680,
-          w: 4, h: 12, dmg: Math.round(7.5 * mult), pierce: 1, color: '#38bdf8'
-        });
+      for (const a of [-0.24, -0.11, 0, 0.11, 0.24]) {
+        bullets.push({ x: player.x, y: player.y - 16, vx: Math.sin(a) * 680, vy: -Math.cos(a) * 680, w: 4, h: 12, dmg: Math.round(7.5 * mult), pierce: 1, color: '#38bdf8' });
       }
     } else if (activeWeapon === 'PLASMA') {
-      bullets.push({
-        x: player.x, y: player.y - 18,
-        vx: 0, vy: -740,
-        w: 9, h: 18, dmg: Math.round(19 * mult), pierce: 2, color: '#34d399'
-      });
+      bullets.push({ x: player.x, y: player.y - 18, vx: 0, vy: -740, w: 10, h: 18, dmg: Math.round(20 * mult), pierce: 2, color: '#34d399' });
     } else if (activeWeapon === 'NEEDLE') {
-      bullets.push({
-        x: player.x - 7, y: player.y - 14,
-        vx: 0, vy: -860,
-        w: 3, h: 16, dmg: Math.round(9 * mult), pierce: 1, color: '#f472b6'
-      });
-      bullets.push({
-        x: player.x + 7, y: player.y - 14,
-        vx: 0, vy: -860,
-        w: 3, h: 16, dmg: Math.round(9 * mult), pierce: 1, color: '#f472b6'
-      });
+      bullets.push({ x: player.x - 7, y: player.y - 14, vx: 0, vy: -860, w: 3, h: 16, dmg: Math.round(9.5 * mult), pierce: 1, color: '#f472b6' });
+      bullets.push({ x: player.x + 7, y: player.y - 14, vx: 0, vy: -860, w: 3, h: 16, dmg: Math.round(9.5 * mult), pierce: 1, color: '#f472b6' });
     } else {
-      bullets.push({
-        x: player.x, y: player.y - 16,
-        vx: 0, vy: -760,
-        w: 4, h: 14, dmg: Math.round(12 * mult), pierce: 1, color: '#ffd166'
-      });
+      bullets.push({ x: player.x, y: player.y - 16, vx: 0, vy: -760, w: 4, h: 14, dmg: Math.round(12 * mult), pierce: 1, color: '#ffd166' });
     }
 
-    // Disparo del Force Pod
-    if (pod.state === 'ATTACHED') {
-      bullets.push({ x: pod.x - 10, y: pod.y - 6, vx: -30, vy: -720, w: 3, h: 10, dmg: 7, color: scenario.pod });
-      bullets.push({ x: pod.x + 10, y: pod.y - 6, vx: 30, vy: -720, w: 3, h: 10, dmg: 7, color: scenario.pod });
+    if (hasPod) {
+      const pDmg = Math.round(7 * (1 + (podLvl - 1) * 0.25));
+      if (pod.state === 'ATTACHED') {
+        bullets.push({ x: pod.x - 10, y: pod.y - 6, vx: -30, vy: -720, w: 3, h: 10, dmg: pDmg, color: zone.sCol });
+        bullets.push({ x: pod.x + 10, y: pod.y - 6, vx: 30, vy: -720, w: 3, h: 10, dmg: pDmg, color: zone.sCol });
+      } else {
+        bullets.push({ x: pod.x, y: pod.y - 10, vx: 0, vy: -740, w: 4, h: 12, dmg: pDmg + 2, color: zone.sCol });
+      }
+    }
+  }
+
+  function executeEnemyPattern(en) {
+    const sp = 200 + wave * 10;
+    if (en.pattern === 'AIM_SHOT') {
+      const ang = Math.atan2(player.y - en.y, player.x - en.x);
+      enemyBullets.push({ x: en.x, y: en.y + 8, vx: Math.cos(ang) * sp * 1.1, vy: Math.sin(ang) * sp * 1.1, r: 4, org: false });
+    } else if (en.pattern === 'SPREAD_FAN') {
+      for (const a of [-0.28, 0, 0.28]) {
+        const rad = Math.PI * 0.5 + a;
+        enemyBullets.push({ x: en.x, y: en.y + 8, vx: Math.cos(rad) * sp, vy: Math.sin(rad) * sp, r: 4, org: true });
+      }
+    } else if (en.pattern === 'SPIRAL_PULSE') {
+      for (const a of [-0.45, 0.45]) {
+        const rad = Math.PI * 0.5 + a;
+        enemyBullets.push({ x: en.x, y: en.y + 8, vx: Math.cos(rad) * sp * 0.95, vy: Math.sin(rad) * sp * 0.95, r: 4, org: true });
+      }
+    } else if (en.pattern === 'HEAVY_SALVO') {
+      enemyBullets.push({ x: en.x - 7, y: en.y + 8, vx: 0, vy: sp * 1.15, r: 4.5, org: false });
+      enemyBullets.push({ x: en.x + 7, y: en.y + 8, vx: 0, vy: sp * 1.15, r: 4.5, org: false });
+    } else if (en.pattern === 'DIVE_STRIKE' && !en.diving && Math.random() < 0.45) {
+      en.diving = true;
+      const ang = Math.atan2(player.y - en.y, player.x - en.x);
+      en.vx = Math.cos(ang) * (sp * 1.15);
+      en.vy = Math.sin(ang) * (sp * 1.15);
     } else {
-      bullets.push({ x: pod.x, y: pod.y - 10, vx: 0, vy: -740, w: 4, h: 12, dmg: 10, color: scenario.pod });
+      enemyBullets.push({ x: en.x, y: en.y + 8, vx: 0, vy: sp, r: 3.5, org: en.isOrganic });
     }
   }
 
@@ -1086,50 +986,50 @@
       player.fireTimer -= dt;
       if (player.fireTimer <= 0) {
         player.fireTimer = activeWeapon === 'NEEDLE' ? 0.11 : (activeWeapon === 'SPREAD' ? 0.2 : 0.15);
-        firePlayerWeapon();
+        firePlayerShot();
       }
     }
 
-    // Force Pod
-    if (pod.state === 'ATTACHED') {
-      pod.x += (player.x - pod.x) * Math.min(1, dt * 18);
-      pod.y += (player.y - 26 - pod.y) * Math.min(1, dt * 18);
-    } else if (pod.state === 'DEPLOYED') {
-      pod.y += pod.vy * dt;
-      pod.vy *= Math.pow(0.08, dt);
-      pod.x += Math.sin(time * 2.2) * 30 * dt;
-      if (pod.y < 68) pod.y = 68;
-    } else if (pod.state === 'RETURNING') {
-      const dx = player.x - pod.x;
-      const dy = (player.y - 26) - pod.y;
-      const d = Math.hypot(dx, dy);
-      if (d < 16) pod.state = 'ATTACHED';
-      else { pod.x += (dx / d) * 480 * dt; pod.y += (dy / d) * 480 * dt; }
+    if (hasPod) {
+      if (pod.state === 'ATTACHED') {
+        pod.x += (player.x - pod.x) * Math.min(1, dt * 18);
+        pod.y += (player.y - 26 - pod.y) * Math.min(1, dt * 18);
+      } else if (pod.state === 'DEPLOYED') {
+        pod.y += pod.vy * dt;
+        pod.vy *= Math.pow(0.08, dt);
+        pod.x += Math.sin(time * 2.2) * 30 * dt;
+        if (pod.y < 68) pod.y = 68;
+      } else if (pod.state === 'RETURNING') {
+        const dx = player.x - pod.x, dy = (player.y - 26) - pod.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 16) pod.state = 'ATTACHED';
+        else { pod.x += (dx / d) * 480 * dt; pod.y += (dy / d) * 480 * dt; }
+      }
     }
 
-    // Torretas auxiliares
     for (let t = turrets.length - 1; t >= 0; t--) {
       const tr = turrets[t];
       tr.life -= dt;
       tr.fireTimer -= dt;
       if (tr.fireTimer <= 0) {
-        tr.fireTimer = 0.55;
+        tr.fireTimer = 0.52;
         bullets.push({ x: tr.x, y: tr.y - 10, vx: 0, vy: -680, w: 3, h: 10, dmg: 8, color: '#ffd166' });
       }
       if (tr.life <= 0) turrets.splice(t, 1);
     }
 
-    // Props de escenario procedural
-    for (const p of bgProps) {
-      p.y += p.spd * dt;
-      if (p.y > H) { p.y = -10; p.x = Math.random() * W; }
+    // Fondo de zona
+    for (const it of envItems) {
+      it.y += it.spd * dt;
+      if (it.kind === 'bio') it.ph += dt * 3;
+      if (it.spd > 0 && it.y > H + 20) { it.y = -20; it.x = Math.random() * W; }
+      if (it.spd < 0 && it.y < -20) { it.y = H + 20; it.x = Math.random() * W; }
     }
 
-    // Balas del jugador
+    // Balas jugador
     for (let i = bullets.length - 1; i >= 0; i--) {
       const b = bullets[i];
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
+      b.x += b.vx * dt; b.y += b.vy * dt;
       if (b.y < -50 || b.x < -30 || b.x > W + 30) { bullets.splice(i, 1); continue; }
 
       let hit = false;
@@ -1148,11 +1048,11 @@
         const en = enemies[e];
         if (Math.hypot(b.x - en.x, b.y - en.y) < en.r + (b.w || 4) * 0.5) {
           en.hp -= b.dmg;
-          spawnParticles(b.x, b.y, en.isOrganic ? scenario.orgP : scenario.mechP, 4);
+          spawnParticles(b.x, b.y, en.isOrganic ? zone.orgP : zone.mechP, 4);
           if (en.hp <= 0) {
             audio.playExplosion(false);
-            score += en.id === 'heavy_ward' ? 220 : 120;
-            spawnParticles(en.x, en.y, en.isOrganic ? scenario.orgP : scenario.mechP, 12);
+            score += en.id === 'aegis_dread' ? 240 : 120;
+            spawnParticles(en.x, en.y, en.isOrganic ? zone.orgP : zone.mechP, 12);
             enemies.splice(e, 1);
           }
           if (b.pierce > 1) b.pierce--;
@@ -1163,30 +1063,19 @@
 
       if (boss) {
         let hitB = false;
-        for (let l = boss.legs.length - 1; l >= 0; l--) {
-          const lg = boss.legs[l];
-          if (Math.hypot(b.x - (boss.x + lg.ox), b.y - (boss.y + lg.oy)) < 14) {
-            lg.hp -= b.dmg;
-            spawnParticles(b.x, b.y, scenario.orgS, 3);
-            if (lg.hp <= 0) { score += 250; boss.legs.splice(l, 1); }
+        for (let m = boss.modules.length - 1; m >= 0; m--) {
+          const md = boss.modules[m];
+          if (Math.hypot(b.x - (boss.x + md.ox), b.y - (boss.y + md.oy)) < 15) {
+            md.hp -= b.dmg;
+            spawnParticles(b.x, b.y, zone.mechS, 3);
+            if (md.hp <= 0) { score += 400; spawnParticles(boss.x + md.ox, boss.y + md.oy, '#ffd166', 14); boss.modules.splice(m, 1); }
             hitB = true; break;
           }
         }
-        if (!hitB) {
-          for (let hIdx = boss.heads.length - 1; hIdx >= 0; hIdx--) {
-            const hd = boss.heads[hIdx];
-            if (Math.hypot(b.x - (boss.x + hd.ox), b.y - (boss.y + hd.oy)) < 15) {
-              hd.hp -= b.dmg;
-              spawnParticles(b.x, b.y, scenario.mechS, 3);
-              if (hd.hp <= 0) { score += 350; boss.heads.splice(hIdx, 1); }
-              hitB = true; break;
-            }
-          }
-        }
         if (!hitB && Math.hypot(b.x - boss.x, b.y - boss.y) < boss.r + (b.w || 4) * 0.5) {
-          const mult = (boss.heads.length + boss.legs.length) > 0 ? 0.55 : 1.0;
+          const mult = boss.modules.length > 0 ? 0.5 : 1.0;
           boss.hp -= b.dmg * mult;
-          spawnParticles(b.x, b.y, boss.isOrganic ? scenario.orgP : scenario.mechP, 4);
+          spawnParticles(b.x, b.y, boss.isOrganic ? zone.orgP : zone.mechP, 4);
           hitB = true;
         }
         if (hitB) {
@@ -1194,10 +1083,10 @@
           else bullets.splice(i, 1);
           if (boss.hp <= 0) {
             audio.playExplosion(true);
-            shake = 16;
-            score += 2200 * waveCount;
-            spawnParticles(boss.x, boss.y, scenario.orgP, 32);
-            spawnParticles(boss.x, boss.y, scenario.mechP, 32);
+            shake = 18;
+            score += 2500 * wave;
+            spawnParticles(boss.x, boss.y, zone.orgP, 35);
+            spawnParticles(boss.x, boss.y, zone.mechP, 35);
             boss = null;
             onWaveCleared();
           }
@@ -1205,9 +1094,9 @@
       }
     }
 
-    // Enemigos modulares
+    // Enemigos
     let edge = false;
-    const fSpd = (36 + waveCount * 4) * formationDir;
+    const fSpd = (36 + wave * 4) * formationDir;
     for (const en of enemies) {
       en.phase += dt * 4;
       if (!en.diving) {
@@ -1215,13 +1104,6 @@
         else {
           en.x += fSpd * dt;
           if (en.x < 28 || en.x > W - 28) edge = true;
-        }
-        if (en.y >= en.targetY && Math.random() < dt * (0.045 + waveCount * 0.006)) {
-          en.diving = true;
-          const ang = Math.atan2(player.y - en.y, player.x - en.x);
-          const sp = 180 + waveCount * 12;
-          en.vx = Math.cos(ang) * sp;
-          en.vy = Math.sin(ang) * sp;
         }
       } else {
         en.x += en.vx * dt;
@@ -1233,21 +1115,14 @@
         }
       }
 
-      en.fireTimer -= dt * (0.8 + waveCount * 0.08);
+      en.fireTimer -= dt * (0.85 + wave * 0.08);
       if (en.fireTimer <= 0 && en.y > 40 && en.y < H * 0.7) {
-        en.fireTimer = 2.2 + Math.random() * 2.0;
-        const bSp = 195 + waveCount * 10;
-        if (en.isOrganic) {
-          enemyBullets.push({ x: en.x, y: en.y + 8, vx: -42, vy: bSp, r: 4, org: true });
-          enemyBullets.push({ x: en.x, y: en.y + 8, vx: 42, vy: bSp, r: 4, org: true });
-        } else {
-          const ang = Math.atan2(player.y - en.y, player.x - en.x);
-          enemyBullets.push({ x: en.x, y: en.y + 8, vx: Math.cos(ang) * bSp, vy: Math.sin(ang) * bSp, r: 4, org: false });
-        }
+        en.fireTimer = 1.9 + Math.random() * 1.8;
+        executeEnemyPattern(en);
       }
 
-      if (Math.hypot(en.x - pod.x, en.y - pod.y) < en.r + pod.r + 2) {
-        en.hp -= 105 * dt;
+      if (hasPod && Math.hypot(en.x - pod.x, en.y - pod.y) < en.r + pod.r + 2) {
+        en.hp -= (100 + podLvl * 20) * dt;
         if (en.hp <= 0) {
           audio.playExplosion(false);
           score += 120;
@@ -1265,29 +1140,39 @@
       for (const en of enemies) if (!en.diving) en.targetY = Math.min(H * 0.46, en.targetY + 12);
     }
 
-    // Jefe modular
+    // Jefe con ataques exigentes
     if (boss) {
-      boss.phase += dt * 1.3;
-      if (boss.y < boss.targetY) boss.y += 65 * dt;
-      else boss.x = W * 0.5 + Math.sin(boss.phase) * (W * 0.24);
+      boss.phase += dt * 1.55;
+      if (boss.y < boss.targetY) boss.y += 70 * dt;
+      else boss.x = W * 0.5 + Math.sin(boss.phase) * (W * 0.28);
 
-      boss.timer -= dt * (0.85 + waveCount * 0.06);
-      if (boss.timer <= 0) {
-        boss.timer = 1.45;
-        for (let s = -2; s <= 2; s++) {
-          const a = Math.PI * 0.5 + s * 0.22;
-          enemyBullets.push({ x: boss.x, y: boss.y + 20, vx: Math.cos(a) * 225, vy: Math.sin(a) * 225, r: 4.5, org: boss.isOrganic });
+      boss.mainTimer -= dt * (0.95 + wave * 0.07);
+      if (boss.mainTimer <= 0) {
+        boss.mainTimer = 1.15;
+        if (boss.pattern === 'BOSS_CYCLONE') {
+          boss.spiralAngle += 0.65;
+          for (let k = 0; k < 4; k++) {
+            const a = boss.spiralAngle + (k * Math.PI * 0.5);
+            enemyBullets.push({ x: boss.x, y: boss.y + 16, vx: Math.cos(a) * 215, vy: Math.sin(a) * 215, r: 4.5, org: false });
+          }
+        } else {
+          // Abanico amplio + tiro dirigido
+          for (let s = -3; s <= 3; s++) {
+            const a = Math.PI * 0.5 + s * 0.18;
+            enemyBullets.push({ x: boss.x, y: boss.y + 18, vx: Math.cos(a) * 230, vy: Math.sin(a) * 230, r: 4.5, org: true });
+          }
+          const aim = Math.atan2(player.y - boss.y, player.x - boss.x);
+          enemyBullets.push({ x: boss.x, y: boss.y + 18, vx: Math.cos(aim) * 270, vy: Math.sin(aim) * 270, r: 5, org: true });
         }
       }
 
-      for (const hd of boss.heads) {
-        hd.timer -= dt;
-        if (hd.timer <= 0) {
-          hd.timer = 1.8;
-          const hx = boss.x + hd.ox;
-          const hy = boss.y + hd.oy;
-          const ang = Math.atan2(player.y - hy, player.x - hx);
-          enemyBullets.push({ x: hx, y: hy, vx: Math.cos(ang) * 240, vy: Math.sin(ang) * 240, r: 4, org: hd.part.isOrganic });
+      for (const md of boss.modules) {
+        md.timer -= dt * (0.9 + wave * 0.06);
+        if (md.timer <= 0) {
+          md.timer = 1.55;
+          const mx = boss.x + md.ox, my = boss.y + md.oy;
+          const ang = Math.atan2(player.y - my, player.x - mx);
+          enemyBullets.push({ x: mx, y: my, vx: Math.cos(ang) * 245, vy: Math.sin(ang) * 245, r: 4, org: boss.isOrganic });
         }
       }
     }
@@ -1295,12 +1180,11 @@
     // Balas enemigas
     for (let i = enemyBullets.length - 1; i >= 0; i--) {
       const eb = enemyBullets[i];
-      eb.x += eb.vx * dt;
-      eb.y += eb.vy * dt;
+      eb.x += eb.vx * dt; eb.y += eb.vy * dt;
       if (eb.y > H + 20 || eb.x < -20 || eb.x > W + 20) { enemyBullets.splice(i, 1); continue; }
 
-      if (Math.hypot(eb.x - pod.x, eb.y - pod.y) < eb.r + pod.r + 3) {
-        spawnParticles(eb.x, eb.y, scenario.pod, 4);
+      if (hasPod && Math.hypot(eb.x - pod.x, eb.y - pod.y) < eb.r + pod.r + 3) {
+        spawnParticles(eb.x, eb.y, zone.sCol, 4);
         enemyBullets.splice(i, 1);
         continue;
       }
@@ -1318,7 +1202,7 @@
 
       if (player.invuln <= 0 && Math.hypot(eb.x - player.x, eb.y - player.y) < eb.r + player.r - 4) {
         enemyBullets.splice(i, 1);
-        damagePlayer(15);
+        damagePlayer(16);
       }
     }
 
@@ -1333,67 +1217,140 @@
   }
 
   function onWaveCleared() {
-    waveCount++;
-    if (waveCount % 2 === 1) {
-      scenario = SCENARIOS[Math.floor(Math.random() * SCENARIOS.length)];
-      buildScenarioProps();
+    wave++;
+    if (wave % 2 === 1) {
+      // Cambia aleatoriamente a una de las 5 zonas
+      const candidates = ZONES.filter(z => z.id !== zone.id);
+      zone = candidates[Math.floor(Math.random() * candidates.length)];
+      initEnvItems();
     }
-    if (waveCount % 2 === 0) {
-      showUpgradeFade();
+    openUpgradeFade();
+  }
+
+  // =========================================================================
+  // 10. MEJORAS CON MINIATURA DEMOSTRATIVA EN CANVAS
+  // =========================================================================
+  function drawUpgradeDemo(cv, kind) {
+    const g = cv.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    g.fillStyle = '#050811';
+    g.fillRect(0, 0, cv.width, cv.height);
+
+    g.fillStyle = '#f8fafc';
+    g.fillRect(22, 34, 14, 10);
+
+    if (kind === 'SPREAD') {
+      g.fillStyle = '#38bdf8';
+      for (const dy of [-12, -6, 0, 6, 12]) {
+        g.fillRect(42, 38 + dy * 0.5, 10 + Math.abs(dy) * 0.4, 3);
+      }
+    } else if (kind === 'PLASMA') {
+      g.fillStyle = '#34d399';
+      g.fillRect(44, 33, 24, 12);
+    } else if (kind === 'NEEDLE') {
+      g.fillStyle = '#f472b6';
+      g.fillRect(42, 31, 22, 3);
+      g.fillRect(42, 43, 22, 3);
+    } else if (kind === 'POD') {
+      g.fillStyle = '#00f0ff';
+      g.fillRect(48, 22, 12, 12);
+      g.fillStyle = '#ffd166';
+      g.fillRect(64, 26, 14, 4);
+    } else if (kind === 'TURRET') {
+      g.fillStyle = '#ffd166';
+      g.fillRect(46, 20, 12, 10);
+      g.fillStyle = '#38bdf8';
+      g.fillRect(62, 23, 14, 4);
     } else {
-      spawnWave();
-      showToast(`OLEADA ${waveCount}`);
+      g.fillStyle = '#ffd166';
+      g.fillRect(42, 36, 28, 6);
     }
   }
 
-  function showUpgradeFade() {
+  function openUpgradeFade() {
     state = 'UPGRADE';
     const grid = document.getElementById('upgrade-grid');
     grid.innerHTML = '';
 
-    const locked = WEAPONS.filter(w => !unlockedWeapons.includes(w));
-    const opts = [];
-
-    if (locked.length > 0) {
-      const nw = locked[0];
-      opts.push({
-        t: `EQUIPAR ${WEAPON_NAMES[nw]}`,
-        d: nw === 'SPREAD' ? 'Disparo en abanico de 5 haces.' : (nw === 'PLASMA' ? 'Núcleo perforante de alto daño.' : 'Ráfaga gemela de alta velocidad.'),
+    const pool = [];
+    const newWeapons = ['SPREAD', 'PLASMA', 'NEEDLE'].filter(w => !unlockedWeapons.includes(w));
+    if (newWeapons.length > 0) {
+      const nw = newWeapons[0];
+      pool.push({
+        demo: nw,
+        title: `ARMA: ${WEAPON_LABELS[nw]}`,
+        desc: nw === 'SPREAD' ? 'Disparo múltiple en abanico.' : (nw === 'PLASMA' ? 'Núcleo perforante de alto impacto.' : 'Doble ráfaga rápida.'),
         fn: () => { unlockedWeapons.push(nw); activeWeapon = nw; }
       });
     } else {
-      const alt = WEAPONS[(WEAPONS.indexOf(activeWeapon) + 1) % WEAPONS.length];
-      opts.push({
-        t: `CAMBIAR A ${WEAPON_NAMES[alt]}`,
-        d: `Cambia y permanece en ${WEAPON_NAMES[alt]}.`,
+      const alt = ['LASER', 'SPREAD', 'PLASMA', 'NEEDLE'][( ['LASER', 'SPREAD', 'PLASMA', 'NEEDLE'].indexOf(activeWeapon) + 1 ) % 4];
+      pool.push({
+        demo: alt,
+        title: `EQUIPAR ${WEAPON_LABELS[alt]}`,
+        desc: `Cambia y permanece en ${WEAPON_LABELS[alt]}.`,
         fn: () => { activeWeapon = alt; }
       });
     }
 
-    opts.push({
-      t: `POTENCIA DE ARMA (NV.${weaponLvl + 1})`,
-      d: 'Incrementa el daño del arma activa.',
+    if (!hasPod) {
+      pool.push({
+        demo: 'POD',
+        title: 'DESBLOQUEAR FORCE POD',
+        desc: 'Satélite que bloquea balas enemigas y dispara contigo.',
+        fn: () => { hasPod = true; pod.state = 'ATTACHED'; }
+      });
+    } else {
+      pool.push({
+        demo: 'POD',
+        title: `MEJORAR FORCE POD (NV.${podLvl + 1})`,
+        desc: 'Aumenta el daño del satélite.',
+        fn: () => { podLvl++; }
+      });
+    }
+
+    if (!hasTurrets) {
+      pool.push({
+        demo: 'TURRET',
+        title: 'DESBLOQUEAR TORRETAS',
+        desc: 'Despliega torretas automáticas de apoyo.',
+        fn: () => { hasTurrets = true; maxTurrets = 2; }
+      });
+    } else if (maxTurrets < 4) {
+      pool.push({
+        demo: 'TURRET',
+        title: `MÁS TORRETAS (${maxTurrets + 1})`,
+        desc: 'Permite desplegar una torreta adicional.',
+        fn: () => { maxTurrets++; }
+      });
+    }
+
+    pool.push({
+      demo: 'UP',
+      title: `POTENCIA DE ARMA (NV.${weaponLvl + 1})`,
+      desc: 'Incrementa el daño del arma equipada.',
       fn: () => { weaponLvl++; }
     });
 
-    opts.push({
-      t: `CAPACIDAD TORRETAS (${maxTurrets + 1})`,
-      d: 'Permite desplegar una torreta auxiliar adicional.',
-      fn: () => { maxTurrets = Math.min(4, maxTurrets + 1); }
-    });
-
-    opts.push({
-      t: 'REPARAR ESCUDO (+45)',
-      d: 'Restaura integridad de la nave.',
-      fn: () => { player.hp = Math.min(player.maxHp, player.hp + 45); }
-    });
-
-    opts.slice(0, 3).forEach(o => {
+    pool.slice(0, 3).forEach(item => {
       const card = document.createElement('div');
       card.className = 'up-card';
-      card.innerHTML = `<strong style="color:var(--accent); font-size:12px;">${o.t}</strong><span style="font-size:11px; color:var(--muted); line-height:1.4;">${o.d}</span>`;
+      const cv = document.createElement('canvas');
+      cv.width = 110; cv.height = 54;
+      cv.className = 'up-demo';
+      drawUpgradeDemo(cv, item.demo);
+
+      const t = document.createElement('strong');
+      t.style.cssText = 'color:var(--accent); font-size:12px;';
+      t.textContent = item.title;
+
+      const d = document.createElement('span');
+      d.style.cssText = 'font-size:11px; color:var(--muted); line-height:1.35;';
+      d.textContent = item.desc;
+
+      card.append(cv, t, d);
       card.addEventListener('click', () => {
-        o.fn();
+        item.fn();
+        refreshGearUI();
         document.getElementById('upgrade-screen').classList.add('fade-hidden');
         state = 'PLAYING';
         spawnWave();
@@ -1405,12 +1362,21 @@
     document.getElementById('upgrade-screen').classList.remove('fade-hidden');
   }
 
+  function refreshGearUI() {
+    const bPod = document.getElementById('btn-pod');
+    const bTur = document.getElementById('btn-turret');
+    bPod.classList.toggle('locked-btn', !hasPod);
+    bPod.innerHTML = hasPod ? 'POD<span class="sub">LANZAR</span>' : 'POD<span class="sub">BLOQUEADO</span>';
+    bTur.classList.toggle('locked-btn', !hasTurrets);
+    bTur.innerHTML = hasTurrets ? 'TORRE<span class="sub">DESPLEGAR</span>' : 'TORRE<span class="sub">BLOQUEADO</span>';
+  }
+
   function damagePlayer(amt) {
     player.hp = Math.max(0, player.hp - amt);
     player.invuln = 1.05;
     shake = 11;
     audio.playExplosion(true);
-    spawnParticles(player.x, player.y, scenario.playerS, 14);
+    spawnParticles(player.x, player.y, zone.sCol, 14);
 
     if (player.hp <= 0) {
       state = 'GAMEOVER';
@@ -1418,138 +1384,165 @@
       document.getElementById('touch-ui').classList.add('fade-hidden');
       document.getElementById('gameover-screen').classList.remove('fade-hidden');
       document.getElementById('go-stats').textContent =
-        `Puntuación: ${score.toLocaleString()} · Oleada: ${waveCount} · Piezas: ${discoveredParts.size}/400`;
+        `Puntuación: ${score.toLocaleString()} · Oleada: ${wave} · Códice: ${discovered.size}/${ENEMY_SPECIES.length}`;
     }
   }
 
   function spawnParticles(x, y, col, n) {
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2;
-      const sp = 40 + Math.random() * 170;
+      const sp = 45 + Math.random() * 170;
       particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.22 + Math.random() * 0.28, maxLife: 0.5, color: col, size: 3 });
     }
   }
 
   // =========================================================================
-  // 11. RENDERIZADO MODULAR PIXEL ART + ESCENARIOS
+  // 11. RENDERIZADO DE ZONAS, ENEMIGOS MODULARES Y JEFES
   // =========================================================================
-  function drawModularEntity(c, en, x, y, scale) {
-    const pCol = en.isOrganic ? scenario.orgP : scenario.mechP;
-    const sCol = en.isOrganic ? scenario.orgS : scenario.mechS;
-    const s = scale;
+  function drawMatrixPart(c, mat, ox, oy, px, col) {
+    c.fillStyle = col;
+    for (let r = 0; r < mat.length; r++) {
+      for (let colIdx = 0; colIdx < mat[r].length; colIdx++) {
+        if (mat[r][colIdx]) {
+          c.fillRect(Math.round(ox + (colIdx - mat[r].length * 0.5) * px), Math.round(oy + r * px), px, px);
+        }
+      }
+    }
+  }
 
+  function drawEnemy(c, en, x, y, px = 3) {
+    const pC = en.isOrganic ? zone.orgP : zone.mechP;
+    const sC = en.isOrganic ? zone.orgS : zone.mechS;
     c.save();
     c.translate(Math.round(x), Math.round(y));
 
-    // Alas / Aletas laterales
-    const wSpan = (12 + (en.wing.variant % 4) * 3) * s;
-    c.fillStyle = sCol;
-    c.fillRect(Math.round(-wSpan), Math.round(-3 * s), Math.round(6 * s), Math.round(7 * s));
-    c.fillRect(Math.round(wSpan - 6 * s), Math.round(-3 * s), Math.round(6 * s), Math.round(7 * s));
+    // Alas izq y der
+    drawMatrixPart(c, en.wing, -14 * px, -2 * px, px, sC);
+    c.save();
+    c.scale(-1, 1);
+    drawMatrixPart(c, en.wing, -14 * px, -2 * px, px, sC);
+    c.restore();
 
-    // Piernas / Apéndices inferiores
-    const lSpread = (5 + (en.leg.variant % 3) * 2) * s;
-    c.fillStyle = pCol;
-    c.fillRect(Math.round(-lSpread), Math.round(4 * s), Math.round(3 * s), Math.round(6 * s));
-    c.fillRect(Math.round(lSpread - 3 * s), Math.round(4 * s), Math.round(3 * s), Math.round(6 * s));
+    // Piernas / tentáculos
+    drawMatrixPart(c, en.leg, -5 * px, 4 * px, px, pC);
+    c.save();
+    c.scale(-1, 1);
+    drawMatrixPart(c, en.leg, -5 * px, 4 * px, px, pC);
+    c.restore();
 
-    // Cuerpo principal
-    c.fillStyle = pCol;
-    c.fillRect(Math.round(-6 * s), Math.round(-5 * s), Math.round(12 * s), Math.round(10 * s));
+    // Cuerpo
+    c.fillStyle = pC;
+    c.fillRect(-4 * px, -2 * px, 8 * px, 7 * px);
 
-    // Cabeza / Cockpit superior
-    c.fillStyle = sCol;
-    c.fillRect(Math.round(-4 * s), Math.round(-9 * s), Math.round(8 * s), Math.round(5 * s));
-    c.fillStyle = '#ffffff';
-    c.fillRect(Math.round(-2 * s), Math.round(-8 * s), Math.round(4 * s), Math.round(2 * s));
-
+    // Cabeza
+    drawMatrixPart(c, en.head, 0, -9 * px, px, sC);
     c.restore();
   }
 
-  function drawModularBoss(c, b) {
+  function drawBoss(c, b) {
+    const pC = b.isOrganic ? zone.orgP : zone.mechP;
+    const sC = b.isOrganic ? zone.orgS : zone.mechS;
     c.save();
     c.translate(Math.round(b.x), Math.round(b.y));
 
-    // Alas múltiples
-    for (const w of b.wings) {
-      c.fillStyle = w.part.isOrganic ? scenario.orgS : scenario.mechS;
-      c.fillRect(Math.round(w.ox - 8), Math.round(w.oy - 6), 16, 12);
+    // Alas dobles
+    for (const side of [-1, 1]) {
+      c.save();
+      c.scale(side, 1);
+      drawMatrixPart(c, WING_VARIANTS[b.isOrganic ? 3 : 0], -26, -12, 4, sC);
+      drawMatrixPart(c, WING_VARIANTS[b.isOrganic ? 4 : 1], -22, 4, 3, pC);
+      c.restore();
     }
 
-    // Piernas / Extremidades
-    for (const l of b.legs) {
-      c.fillStyle = l.part.isOrganic ? scenario.orgP : scenario.mechP;
-      c.fillRect(Math.round(l.ox - 5), Math.round(l.oy - 5), 10, 14);
+    // Módulos activos
+    for (const md of b.modules) {
+      c.fillStyle = '#ffd166';
+      c.fillRect(Math.round(md.ox - 7), Math.round(md.oy - 7), 14, 14);
     }
 
-    // Cuerpo central del jefe
-    c.fillStyle = b.isOrganic ? scenario.orgP : scenario.mechP;
-    c.fillRect(-20, -16, 40, 32);
+    // Cuerpo central
+    c.fillStyle = pC;
+    c.fillRect(-18, -14, 36, 28);
     c.strokeStyle = '#ffffff';
     c.lineWidth = 2;
-    c.strokeRect(-20, -16, 40, 32);
+    c.strokeRect(-18, -14, 36, 28);
 
-    // Cabezas múltiples
-    for (const h of b.heads) {
-      c.fillStyle = h.part.isOrganic ? scenario.orgS : scenario.mechS;
-      c.fillRect(Math.round(h.ox - 8), Math.round(h.oy - 6), 16, 12);
-      c.fillStyle = '#ffd166';
-      c.fillRect(Math.round(h.ox - 3), Math.round(h.oy - 2), 6, 4);
-    }
+    // Cabeza principal
+    drawMatrixPart(c, HEAD_VARIANTS[b.isOrganic ? 3 : 0], 0, -24, 4, sC);
 
     // Barra de vida
-    const bw = 130;
+    const bw = 140;
     c.fillStyle = 'rgba(0,0,0,0.75)';
-    c.fillRect(-bw * 0.5, -36, bw, 6);
+    c.fillRect(-bw * 0.5, -38, bw, 6);
     c.fillStyle = '#ffd166';
-    c.fillRect(-bw * 0.5, -36, Math.round(bw * Math.max(0, b.hp / b.maxHp)), 6);
-
+    c.fillRect(-bw * 0.5, -38, Math.round(bw * Math.max(0, b.hp / b.maxHp)), 6);
     c.restore();
+  }
+
+  function drawBackground(c) {
+    const g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, zone.bgTop);
+    g.addColorStop(1, zone.bgBot);
+    c.fillStyle = g;
+    c.fillRect(0, 0, W, H);
+
+    if (zone.id === 'NEBULA') {
+      for (const it of envItems) {
+        if (it.kind === 'star') {
+          c.fillStyle = 'rgba(255,255,255,0.7)';
+          c.fillRect(Math.round(it.x), Math.round(it.y), it.sz, it.sz);
+        } else if (it.kind === 'planet') {
+          c.fillStyle = 'rgba(0, 240, 255, 0.14)';
+          c.fillRect(Math.round(it.x - it.r), Math.round(it.y - it.r), it.r * 2, it.r * 2);
+        }
+      }
+    } else if (zone.id === 'VOLCANO') {
+      // Paredes rocosas laterales y lava inferior
+      c.fillStyle = '#260b06';
+      c.fillRect(0, 0, 16, H);
+      c.fillRect(W - 16, 0, 16, H);
+      c.fillStyle = 'rgba(255, 107, 53, 0.22)';
+      c.fillRect(0, H - 14, W, 14);
+      for (const it of envItems) {
+        c.fillStyle = '#ff6b35';
+        c.fillRect(Math.round(it.x), Math.round(it.y), it.sz, it.sz);
+      }
+    } else if (zone.id === 'ABYSS') {
+      for (const it of envItems) {
+        c.fillStyle = 'rgba(45, 212, 191, 0.28)';
+        const ox = Math.sin(it.ph) * 6;
+        c.fillRect(Math.round(it.x + ox), Math.round(it.y), it.r * 2, it.r * 2);
+      }
+    } else if (zone.id === 'FACTORY') {
+      c.fillStyle = 'rgba(245, 158, 11, 0.10)';
+      for (const it of envItems) {
+        c.fillRect(14, Math.round(it.y), W - 28, 6);
+      }
+      c.fillStyle = '#1e293b';
+      c.fillRect(0, 0, 14, H);
+      c.fillRect(W - 14, 0, 14, H);
+    } else if (zone.id === 'CRISTAL') {
+      for (const it of envItems) {
+        c.fillStyle = 'rgba(192, 132, 252, 0.35)';
+        c.fillRect(Math.round(it.x), Math.round(it.y), it.sz, it.sz * 2);
+      }
+    }
   }
 
   function draw() {
     ctx.save();
-    if (shake > 0) {
-      ctx.translate(Math.round((Math.random() - 0.5) * shake), Math.round((Math.random() - 0.5) * shake));
-    }
+    if (shake > 0) ctx.translate(Math.round((Math.random() - 0.5) * shake), Math.round((Math.random() - 0.5) * shake));
 
-    // Fondo por escenario procedural
-    const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, scenario.bgTop);
-    g.addColorStop(1, scenario.bgBot);
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
+    drawBackground(ctx);
 
-    const rad = ctx.createRadialGradient(W * 0.5, H * 0.3, 12, W * 0.5, H * 0.3, W * 0.7);
-    rad.addColorStop(0, scenario.nebula);
-    rad.addColorStop(1, 'transparent');
-    ctx.fillStyle = rad;
-    ctx.fillRect(0, 0, W, H);
-
-    if (scenario.envType === 'CANYON' || scenario.envType === 'RUINS') {
-      // Paredes laterales del cañón o ruinas
-      ctx.fillStyle = 'rgba(255,255,255,0.05)';
-      ctx.fillRect(0, 0, 18, H);
-      ctx.fillRect(W - 18, 0, 18, H);
-    }
-
-    for (const p of bgProps) {
-      ctx.fillStyle = scenario.envType === 'SPACE' ? 'rgba(255,255,255,0.6)' : scenario.horizon;
-      ctx.globalAlpha = scenario.envType === 'SPACE' ? 0.7 : 0.22;
-      ctx.fillRect(Math.round(p.x), Math.round(p.y), p.w, p.h);
-    }
-    ctx.globalAlpha = 1;
-
-    // Asteroides
     for (const ast of asteroids) {
       ctx.fillStyle = '#334155';
-      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.3)';
       ctx.lineWidth = 2;
       ctx.fillRect(Math.round(ast.x - 15), Math.round(ast.y - 13), 30, 26);
       ctx.strokeRect(Math.round(ast.x - 15), Math.round(ast.y - 13), 30, 26);
     }
 
-    // Torretas auxiliares
     for (const tr of turrets) {
       ctx.fillStyle = '#ffd166';
       ctx.fillRect(Math.round(tr.x - 7), Math.round(tr.y - 6), 14, 12);
@@ -1557,34 +1550,31 @@
       ctx.fillRect(Math.round(tr.x - 2), Math.round(tr.y - 12), 4, 6);
     }
 
-    // Balas jugador
     for (const b of bullets) {
       ctx.fillStyle = b.isWave ? '#ffd166' : (b.color || '#ffd166');
       ctx.fillRect(Math.round(b.x - b.w * 0.5), Math.round(b.y - b.h * 0.5), b.w, b.h);
     }
 
-    // Enemigos modulares
     for (const en of enemies) {
-      drawModularEntity(ctx, en, en.x, en.y + Math.sin(en.phase) * 2, 2.2);
+      drawEnemy(ctx, en, en.x, en.y + Math.sin(en.phase) * 2, 3);
     }
 
-    // Jefe modular
-    if (boss) drawModularBoss(ctx, boss);
+    if (boss) drawBoss(ctx, boss);
 
-    // Force Pod
-    ctx.fillStyle = scenario.pod;
-    ctx.fillRect(Math.round(pod.x - 8), Math.round(pod.y - 8), 16, 16);
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(Math.round(pod.x - 8), Math.round(pod.y - 8), 16, 16);
+    if (hasPod) {
+      ctx.fillStyle = zone.sCol;
+      ctx.fillRect(Math.round(pod.x - 8), Math.round(pod.y - 8), 16, 16);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(Math.round(pod.x - 8), Math.round(pod.y - 8), 16, 16);
+    }
 
-    // Jugador
     if ((state === 'PLAYING' || state === 'UPGRADE') && (player.invuln <= 0 || Math.floor(time * 16) % 2 === 0)) {
       ctx.save();
       ctx.translate(Math.round(player.x), Math.round(player.y));
-      ctx.fillStyle = scenario.playerS;
+      ctx.fillStyle = zone.sCol;
       ctx.fillRect(-16, -2, 32, 8);
-      ctx.fillStyle = scenario.playerP;
+      ctx.fillStyle = zone.pCol;
       ctx.fillRect(-6, -14, 12, 24);
       ctx.fillStyle = '#ffd166';
       ctx.fillRect(-3, -18, 6, 5);
@@ -1595,13 +1585,11 @@
       ctx.restore();
     }
 
-    // Balas enemigas
     for (const eb of enemyBullets) {
-      ctx.fillStyle = eb.org ? scenario.orgS : scenario.bulletE;
+      ctx.fillStyle = eb.org ? zone.orgS : zone.bulletE;
       ctx.fillRect(Math.round(eb.x - eb.r), Math.round(eb.y - eb.r), eb.r * 2, eb.r * 2);
     }
 
-    // Partículas
     for (const p of particles) {
       ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
       ctx.fillStyle = p.color;
@@ -1612,18 +1600,17 @@
   }
 
   // =========================================================================
-  // 12. HUD, CÓDICE (ESPECIES + 400 PIEZAS) Y NAVEGACIÓN
+  // 12. HUD, CÓDICE Y NAVEGACIÓN
   // =========================================================================
-  let codexTab = 'SPECIES';
-
   function updateHUD() {
     document.getElementById('hp-bar').style.width = `${(player.hp / player.maxHp) * 100}%`;
     document.getElementById('charge-bar').style.width = `${player.charge * 100}%`;
     document.getElementById('score-val').textContent = String(score).padStart(6, '0');
-    document.getElementById('biome-name').textContent = `W${waveCount} · ${scenario.envType}`;
-    document.getElementById('wave-threat').textContent = `TEMA: ${scenario.theme}`;
-    document.getElementById('weapon-name').textContent = `ARMA: ${WEAPON_NAMES[activeWeapon]}`;
-    document.getElementById('turret-status').textContent = `TORRETAS: ${turrets.length}/${maxTurrets}`;
+    document.getElementById('zone-label').textContent = zone.name;
+    document.getElementById('wave-label').textContent = `OLEADA ${wave}`;
+    document.getElementById('weapon-label').textContent = `ARMA: ${WEAPON_LABELS[activeWeapon]}`;
+    document.getElementById('gear-label').textContent =
+      `POD: ${hasPod ? 'SI' : 'NO'} · TOR: ${hasTurrets ? turrets.length + '/' + maxTurrets : 'NO'}`;
   }
 
   function showToast(msg) {
@@ -1638,85 +1625,54 @@
     const grid = document.getElementById('codex-grid');
     grid.innerHTML = '';
 
-    if (codexTab === 'SPECIES') {
-      SPECIES_LIST.forEach((sp, idx) => {
-        const unlocked = discoveredSpecies.has(sp.id);
-        const card = document.createElement('div');
-        card.className = `codex-card ${unlocked ? '' : 'locked'}`;
+    ENEMY_SPECIES.forEach((sp, idx) => {
+      const unlocked = discovered.has(sp.id);
+      const card = document.createElement('div');
+      card.className = `codex-card ${unlocked ? '' : 'locked'}`;
 
-        const cv = document.createElement('canvas');
-        cv.width = 200; cv.height = 76;
-        cv.className = 'codex-preview';
-        const cctx = cv.getContext('2d');
-        cctx.imageSmoothingEnabled = false;
-        cctx.fillStyle = '#060911';
-        cctx.fillRect(0, 0, 200, 76);
+      const cv = document.createElement('canvas');
+      cv.width = 200; cv.height = 76;
+      cv.className = 'codex-preview';
+      const cctx = cv.getContext('2d');
+      cctx.imageSmoothingEnabled = false;
+      cctx.fillStyle = '#060911';
+      cctx.fillRect(0, 0, 200, 76);
 
-        if (unlocked) {
-          const sample = {
-            isOrganic: sp.type === 'ORGÁNICA',
-            wing: { variant: idx + 1 },
-            leg: { variant: idx }
-          };
-          drawModularEntity(cctx, sample, 100, 40, 2.8);
-        } else {
-          cctx.fillStyle = '#64748b';
-          cctx.font = 'bold 20px monospace';
-          cctx.textAlign = 'center';
-          cctx.fillText('?', 100, 46);
-        }
+      if (unlocked) {
+        const sample = createEnemy(sp, 100, 44, 44, idx);
+        drawEnemy(cctx, sample, 100, 44, 3.2);
+      } else {
+        cctx.fillStyle = '#64748b';
+        cctx.font = 'bold 20px monospace';
+        cctx.textAlign = 'center';
+        cctx.fillText('?', 100, 46);
+      }
 
-        const top = document.createElement('div');
-        top.style.cssText = 'display:flex; justify-content:space-between; align-items:center;';
-        const pill = document.createElement('span');
-        pill.className = `tag-pill ${sp.tag}`;
-        pill.textContent = unlocked ? sp.type : 'OCULTO';
-        const thr = document.createElement('span');
-        thr.style.cssText = 'font-size:9px; color:var(--muted);';
-        thr.textContent = unlocked ? sp.threat : '---';
-        top.append(pill, thr);
+      const top = document.createElement('div');
+      top.style.cssText = 'display:flex; justify-content:space-between; align-items:center;';
+      const pill = document.createElement('span');
+      pill.className = `tag-pill ${sp.tag}`;
+      pill.textContent = unlocked ? sp.faction : 'OCULTO';
+      const pat = document.createElement('span');
+      pat.style.cssText = 'font-size:9px; color:var(--muted);';
+      pat.textContent = unlocked ? sp.pattern : '---';
+      top.append(pill, pat);
 
-        const title = document.createElement('div');
-        title.style.cssText = 'font-weight:700; font-size:12px;';
-        title.textContent = unlocked ? sp.name : 'REGISTRO BLOQUEADO';
+      const title = document.createElement('div');
+      title.style.cssText = 'font-weight:700; font-size:12px;';
+      title.textContent = unlocked ? sp.name : 'ESPECIE NO REGISTRADA';
 
-        const desc = document.createElement('div');
-        desc.style.cssText = 'font-size:11px; color:var(--muted); line-height:1.35;';
-        desc.textContent = unlocked ? sp.desc : 'Avanza en las oleadas para desbloquear.';
+      const desc = document.createElement('div');
+      desc.style.cssText = 'font-size:11px; color:var(--muted); line-height:1.35;';
+      desc.textContent = unlocked ? sp.desc : 'Avanza en las zonas para catalogar.';
 
-        const tac = document.createElement('div');
-        tac.style.cssText = 'font-size:10px; color:var(--accent); margin-top:auto;';
-        tac.textContent = unlocked ? `TÁCTICA: ${sp.tactic}` : '';
+      const tac = document.createElement('div');
+      tac.style.cssText = 'font-size:10px; color:var(--accent); margin-top:auto;';
+      tac.textContent = unlocked ? `TÁCTICA: ${sp.tactic}` : '';
 
-        card.append(cv, top, title, desc, tac);
-        grid.appendChild(card);
-      });
-    } else {
-      const allParts = [
-        ...PART_POOLS.bodies, ...PART_POOLS.heads, ...PART_POOLS.wings, ...PART_POOLS.legs
-      ];
-      // Muestra piezas descubiertas primero y luego una muestra del pool de 400
-      const sorted = [...allParts].sort((a, b) => {
-        const ua = discoveredParts.has(a.id) ? 0 : 1;
-        const ub = discoveredParts.has(b.id) ? 0 : 1;
-        return ua - ub;
-      }).slice(0, 60);
-
-      sorted.forEach(pt => {
-        const unlocked = discoveredParts.has(pt.id);
-        const card = document.createElement('div');
-        card.className = `codex-card ${unlocked ? '' : 'locked'}`;
-        card.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span class="tag-pill ${pt.isOrganic ? 'tag-org' : 'tag-mec'}">${pt.faction}</span>
-            <span style="font-size:9px; color:var(--muted);">${pt.id}</span>
-          </div>
-          <div style="font-weight:700; font-size:12px;">${unlocked ? pt.name : 'PIEZA NO ANALIZADA'}</div>
-          <div style="font-size:10px; color:var(--muted);">TEMA: ${pt.theme} · ${pt.category}</div>
-        `;
-        grid.appendChild(card);
-      });
-    }
+      card.append(cv, top, title, desc, tac);
+      grid.appendChild(card);
+    });
     document.getElementById('codex-scroll').scrollTop = 0;
   }
 
@@ -1725,7 +1681,7 @@
     document.getElementById('codex-screen').classList.remove('fade-hidden');
   }
 
-  function goHomeMenu() {
+  function goHome() {
     state = 'MENU';
     document.getElementById('gameover-screen').classList.add('fade-hidden');
     document.getElementById('upgrade-screen').classList.add('fade-hidden');
@@ -1737,13 +1693,18 @@
 
   function startNewRun() {
     audio.init();
-    scenario = SCENARIOS[Math.floor(Math.random() * SCENARIOS.length)];
-    waveCount = 1;
+    zone = ZONES[Math.floor(Math.random() * ZONES.length)];
+    wave = 1;
     score = 0;
+
     activeWeapon = 'LASER';
     unlockedWeapons = ['LASER'];
     weaponLvl = 1;
-    maxTurrets = 2;
+    hasPod = false;
+    podLvl = 1;
+    hasTurrets = false;
+    maxTurrets = 0;
+    refreshGearUI();
 
     player.x = W * 0.5;
     player.y = H * 0.78;
@@ -1763,7 +1724,7 @@
     particles = [];
     activeDragId = null;
 
-    buildScenarioProps();
+    initEnvItems();
     spawnWave();
 
     document.getElementById('menu-screen').classList.add('fade-hidden');
@@ -1777,23 +1738,11 @@
 
   document.getElementById('btn-start').addEventListener('click', startNewRun);
   document.getElementById('btn-retry').addEventListener('click', startNewRun);
-  document.getElementById('btn-go-menu').addEventListener('click', goHomeMenu);
+  document.getElementById('btn-go-menu').addEventListener('click', goHome);
   document.getElementById('btn-codex').addEventListener('click', openCodex);
   document.getElementById('btn-go-codex').addEventListener('click', openCodex);
   document.getElementById('btn-close-codex').addEventListener('click', () => {
     document.getElementById('codex-screen').classList.add('fade-hidden');
-  });
-  document.getElementById('tab-species').addEventListener('click', e => {
-    codexTab = 'SPECIES';
-    e.target.classList.add('primary');
-    document.getElementById('tab-parts').classList.remove('primary');
-    renderCodex();
-  });
-  document.getElementById('tab-parts').addEventListener('click', e => {
-    codexTab = 'PARTS';
-    e.target.classList.add('primary');
-    document.getElementById('tab-species').classList.remove('primary');
-    renderCodex();
   });
   document.getElementById('btn-audio').addEventListener('click', e => {
     audio.init();
@@ -1806,7 +1755,7 @@
   });
 
   let lastTime = performance.now();
-  buildScenarioProps();
+  initEnvItems();
   function loop(now) {
     const dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
